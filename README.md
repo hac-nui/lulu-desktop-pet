@@ -1,8 +1,32 @@
 # 水豚噜噜 · 桌面宠物
 
-Windows 和 macOS 独立桌宠，包含小窝、橘子游戏和生活提醒。Windows x64 版完整解压后运行 Lulu.exe；Mac Intel 版解压后打开 Lulu.app。当前 Windows 为 motion.20 窄边框修正版，Mac 实机验收版本为 motion.19（Intel x86_64）。
+噜噜头顶一颗橘子，斜挎河豚包。它会在桌角托腮、伸懒腰，和你玩三球滚准，也会在休息时间把小杯子端出来。Windows 和 macOS 均可独立运行。
 
-源代码使用 [MIT](LICENSE)，角色和原创美术见[美术权利说明](ARTWORK-RIGHTS.md)。
+![噜噜动作预览，从左到右依次是挥手、托腮和双爪舒肩](docs/lulu-actions.gif)
+
+## 把噜噜带到桌面上
+
+| 系统 | 下载 | 启动 |
+| --- | --- | --- |
+| Windows x64 | [Windows ZIP · motion.20](https://github.com/jipeng6036-del/lulu-desktop-pet/releases/download/v3.12.0-motion.20/Lulu-3.12.0-motion.20-Windows-x64.zip) | 完整解压，双击 `Lulu/Lulu.exe` |
+| macOS Intel | [Mac ZIP · motion.19](https://github.com/jipeng6036-del/lulu-desktop-pet/releases/download/v3.12.0-motion.20/Lulu-3.12.0-motion.19-macOS-x86_64.zip) | 解压，打开 `Lulu.app` |
+
+Intel 版已在 macOS Sonoma 14.6.1 验证。Apple 芯片用户可按下方指南在本机从源码构建。[所有版本与文件校验值](https://github.com/jipeng6036-del/lulu-desktop-pet/releases)
+
+## 和噜噜相处
+
+| 试一试 | 你会看到 |
+| --- | --- |
+| 点点耳尖，再用梳子给它梳毛 | 耳尖轻抖，梳毛时噜噜闭眼微笑。拖动它，可以把它挪到桌面的另一边。 |
+| 从右键菜单玩橘子 | 丢远了，噜噜会追过去捡回来。玩「橘子滚准 · 三球」时，反向拉球蓄力，松手让整颗橘子停进目标框。 |
+| 让噜噜回小窝 | 它会走回垫子、坐稳、整理小包、打哈欠。睡着后也可以点醒它。 |
+| 在设置里打开生活提醒 | 喝水、起身、工作休息各有配色。小、中、大三档可选，点「稍后」可延后 5、10 或 15 分钟。 |
+
+## 动作和表情在哪里？
+
+[角色素材目录](assets/lulu)收录了可直接浏览的 PNG 姿势帧，包括[开心](assets/lulu/happy)、[思考](assets/lulu/thinking)和[哭泣](assets/lulu/crying)。连续动画放在[动作图集](assets/lulu/clips)，可从[播放清单](assets/lulu/clips/manifest.json)按动作名找到对应的 WebP 和帧数。清单的 182 个片段含起手、收势和动作之间的过渡。
+
+代码采用 [MIT 许可](LICENSE)。噜噜角色、插画与动画的使用范围见[美术权利说明](ARTWORK-RIGHTS.md)。
 
 ## 在 macOS 本机运行和构建
 
