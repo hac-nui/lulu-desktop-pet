@@ -1,0 +1,9 @@
+Pillow==13.0.0
+pymunk==7.3.1
+cffi==2.1.1
+pycparser==3.12
+pyobjc-core==13.1
+pyobjc-framework-Cocoa==13.1
+pyobjc-framework-Quartz==13.1
+pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.10

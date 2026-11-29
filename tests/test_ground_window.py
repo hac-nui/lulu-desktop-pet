@@ -1,0 +1,156 @@
+from dataclasses import replace
+import json
+from pathlib import Path
+from types import SimpleNamespace
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import test_desktop_window_v3 as desktop_tests
+from lulu_pet.companion import Action, begin
+from lulu_pet.ground_game import GroundPhase
+from lulu_pet.ground_geometry import ground_anchor, cushion_origin
+from lulu_pet.movement import Point
+from lulu_pet.preferences import Preferences, load_preferences, save_preferences
+
+
+class GroundWindowTests(unittest.TestCase):
+    setUp = desktop_tests.DesktopWindowV3Tests.setUp
+    tearDown = desktop_tests.DesktopWindowV3Tests.tearDown
+    event = desktop_tests.DesktopWindowV3Tests.event
+
+    def tick(self, now):
+        with patch("lulu_pet.pet_window.time.monotonic", return_value=now):
+            self.window._advance_fetch(now, 1 / 30)
+            self.window._show_current_frame()
+        self.root.update_idletasks()
+
+    def test_pass_uses_actual_toy_click_and_keeps_one_prop_during_repeated_requests(self):
+        with patch("lulu_pet.pet_window.time.monotonic", return_value=100):
+            self.window._start_fetch("pass")
+        game, toy = self.window.fetch_game, self.window.toy_window
+        for tick in range(400):
+            now = 100 + tick / 30
+            self.tick(now)
+            if game.phase == GroundPhase.WAIT:
+                break
+        self.assertEqual(game.phase, GroundPhase.WAIT)
+        with patch("lulu_pet.pet_window.time.monotonic", return_value=now + 0.01):
+            self.window._start_fetch("roll")
+            point = game.ball_position
+            side = toy.image.width()
+            toy._press(SimpleNamespace(x=side // 2, y=side // 2, x_root=point.x, y_root=point.y))
+        self.assertEqual(game.phase, GroundPhase.BACK)
+        self.assertIs(self.window.fetch_game, game)
+        self.assertIs(self.window.toy_window, toy)
+        self.assertIsNone(toy.label.grab_current())
+        for tick in range(1, 250):
+            self.tick(now + 0.01 + tick / 30)
+            if game.round_index:
+                break
+        self.assertEqual(self.window.bond.games, 1)
+        self.assertEqual(game.round_index, 1)
+        with patch("lulu_pet.pet_window.time.monotonic", return_value=now + 10):
+            self.window._pat_from_menu()
+        self.assertIsNone(self.window.fetch_game)
+        self.assertEqual(self.window.companion.action, Action.PET)
+        self.assertTrue(toy.retiring)
+        self.root.after(250, self.root.quit)
+        self.root.mainloop()
+        self.assertFalse(toy.visible)
+
+    def test_pause_resume_keeps_contact_deadline_and_drag_cancels_without_teleport(self):
+        with patch("lulu_pet.pet_window.time.monotonic", return_value=100):
+            self.window._start_fetch("roll")
+        self.tick(100.6)
+        game = self.window.fetch_game
+        phase_at, point = game.phase_at, game.ball_position
+        self.window.paused_var.set(True)
+        with patch("lulu_pet.pet_window.time.monotonic", return_value=100.7):
+            self.window._toggle_paused()
+        self.window.paused_var.set(False)
+        with patch("lulu_pet.pet_window.time.monotonic", return_value=200.7):
+            self.window._toggle_paused()
+        self.assertAlmostEqual(game.phase_at, phase_at + 100)
+        self.assertEqual(game.ball_position, point)
+        press = self.event(96, 80)
+        with patch("lulu_pet.pet_window.time.monotonic", return_value=201):
+            self.window._on_press(press)
+        moved = SimpleNamespace(x_root=press.x_root + 80, y_root=press.y_root + 20)
+        with patch("lulu_pet.pet_window.time.monotonic", return_value=201.1):
+            self.window._on_drag(moved)
+            self.window._on_release(moved)
+        self.assertIsNone(self.window.fetch_game)
+        self.assertIsNone(self.window.label.grab_current())
+
+    def test_nest_contact_follows_client_origin_scale_and_monitor_mapping(self):
+        self.root.overrideredirect(False)
+        self.root.update()
+        self.window._set_nest()
+        anchor = self.window.nest_anchor
+        for percent in (60, 140, 100):
+            self.window._apply_desktop_options(percent, "main", True, False)
+            self.root.update_idletasks()
+            self.assertEqual(self.window.nest_anchor, anchor)
+            target = self.window._nest_target()
+            offset = self.window._client_offset()
+            contact = ground_anchor(target, self.window.render_scale, offset)
+            mat = self.window.nest_window.window
+            self.assertLessEqual(abs(mat.winfo_x() + round(80 * self.window.render_scale) - contact.x), 1)
+            self.assertLessEqual(abs(mat.winfo_y() + round(12 * self.window.render_scale) - contact.y), 1)
+        self.window._apply_desktop_options(100, "left", True, False)
+        self.root.update_idletasks()
+        self.assertLess(self.window.nest_anchor.x, 0)
+        self.assertEqual(self.window.nest_display, "left")
+        self.assertTrue(self.window.region.contains_window(self.window._nest_target(), 240, 260))
+
+
+class FrequencyPreferencesTests(unittest.TestCase):
+    def test_v31_migration_preserves_original_bytes_and_defaults_to_occasional(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "settings.json"
+            old = {"version": 3, "position": [40, 80], "work_mode": True,
+                   "nest_position": [400, 300], "nest_enabled": True,
+                   "bond": {"visits": 12, "pets": 5, "games": 8, "highfives": 3}}
+            path.write_text(json.dumps(old), encoding="utf-8")
+            original = path.read_bytes()
+            settings = load_preferences(path)
+            self.assertEqual(settings.interaction_frequency, "occasional")
+            save_preferences(path, replace(settings, interaction_frequency="lively", nest_anchor=Point(496, 487)))
+            new = load_preferences(path)
+            self.assertEqual(new.bond, settings.bond)
+            self.assertTrue(new.work_mode)
+            self.assertEqual(new.position, settings.position)
+            self.assertEqual(new.interaction_frequency, "lively")
+            self.assertEqual(path.with_name("settings.before-v3.2-backup.json").read_bytes(), original)
+
+
+class FrequencyWindowTests(unittest.TestCase):
+    setUp = desktop_tests.DesktopWindowV3Tests.setUp
+    tearDown = desktop_tests.DesktopWindowV3Tests.tearDown
+
+    def test_frequency_changes_timing_not_manual_action_or_duration(self):
+        for name, interval in (("quiet", 120), ("occasional", 45), ("lively", 20)):
+            self.window.companion = begin(self.window.companion, Action.FEED, 100)
+            with patch("lulu_pet.pet_window.time.monotonic", return_value=101):
+                self.window._change_frequency(name)
+            self.assertEqual(self.window.companion.started_at, 100)
+            self.assertEqual(self.window.companion.action, Action.FEED)
+            self.assertEqual(self.window.companion.next_habit_at, 101 + interval)
+
+    def test_quiet_mode_wins_and_work_mode_never_invites_a_game(self):
+        self.window._change_frequency("lively")
+        self.window.state = replace(self.window.state, quiet_mode=True, work_mode=True)
+        self.window.companion = replace(self.window.companion, next_habit_at=0, next_story_at=0)
+        self.window.work_buddy = replace(self.window.work_buddy, next_action_at=0)
+        self.window.ambient_motion.look(97, 600, 500, "work", allowed=True, crown=False)
+        with patch("lulu_pet.pet_window.time.monotonic", return_value=100):
+            self.window._advance_state()
+        self.root.after_cancel(self.window.state_job)
+        self.assertEqual(self.window.companion.action, Action.NONE)
+        self.window.state = replace(self.window.state, quiet_mode=False)
+        with patch("lulu_pet.pet_window.time.monotonic", return_value=100):
+            self.window._advance_state()
+        self.root.after_cancel(self.window.state_job)
+        self.assertIn(self.window.companion.action, {Action.IDLE_LOOK, Action.IDLE_DOZE})
+        self.assertIsNone(self.window.fetch_game)

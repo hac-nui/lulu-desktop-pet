@@ -1,0 +1,123 @@
+"""Select authored turn and stride poses without resetting the feet on a reversal."""
+from math import hypot, tau
+from lulu_pet.clip_library import ClipLibrary
+
+TURN_FRAMES=13
+PHASES=18
+LEVELS=5
+
+
+def gait_index(yaw, phase, stride=None):
+    yaw=min(1.0,abs(yaw))
+    if yaw<=.68:
+        return round((TURN_FRAMES-1)*yaw/.68)
+    level=round((yaw-.68)/.32*LEVELS)
+    if stride is not None:
+        level = max(1, min(level, round(stride * LEVELS)))
+    elif level==0:
+        return TURN_FRAMES-1
+    return TURN_FRAMES+(level-1)*PHASES+round(phase/tau*PHASES)%PHASES
+
+
+class GaitPlayer:
+    def __init__(self,root,prefix="gait"):
+        self.clips=ClipLibrary(root,cache_limit=2,compact=True)
+        self.prefix=prefix
+        self.yaw=0.0
+        self.phase=0.0
+        self.last_at=None
+        self.neutral_at=0.0
+        self.was_walking=False
+        self.hit_targets = None
+        self.last_token = None
+        self.clear_contact()
+
+    def clear_contact(self):
+        self.contact_key=None
+        self.contact_origin=None
+        self.last_plant_position=None
+        self.pelvis=(0.,0.)
+        self.plant_at=None
+
+    def planted_offset(self, token, position, now):
+        name,index=token
+        spec = self.clips.specs.get(name, {})
+        soles = spec.get("soles", [])
+        if index<TURN_FRAMES or index>=len(soles):
+            self.clear_contact()
+            return None
+        phase=(index-TURN_FRAMES)%PHASES
+        left = name.endswith("left")
+        exchanges = spec.get("support_exchanges", (9, 17) if left else (0, 9))
+        start, end = exchanges
+        stance = int(not start <= phase < end)
+        key=(name,stance)
+        x,y=soles[index]
+        scene=(position[0]+x,position[1]+y)
+        previous=self.last_plant_position
+        dt=min(.1,max(0.,now-self.plant_at)) if self.plant_at is not None else 0.
+        if self.contact_key!=key:
+            self.contact_key=key
+            # Choose the footprint near the middle of the contact arc.
+            # Use the filmed shoe's own backstroke plus the actual travel
+            # direction, including on diagonal returns.
+            end_phase = ((end if stance == 0 else start) - 1) % PHASES
+            travel=((end_phase-phase)%PHASES)/PHASES*self.cycle_distances[int(not left)]
+            end_x,end_y=soles[index-phase+end_phase]
+            mx,my=(0.,0.) if previous is None else (position[0]-previous[0],position[1]-previous[1])
+            norm=hypot(mx,my)
+            ux,uy=(mx/norm,my/norm) if norm>.08 else ((-1 if left else 1),0.)
+            ox=max(-12,min(12,.5*(ux*travel+end_x-x)))
+            oy=max(-12,min(12,.5*(uy*travel+end_y-y)))
+            self.contact_origin=(scene[0]+ox,scene[1]+oy)
+        self.plant_at=now
+        self.last_plant_position=position
+        limit = 10 if "support_exchanges" in spec else 18
+        dx=max(-limit,min(limit,self.contact_origin[0]-scene[0]))
+        dy=max(-limit,min(limit,self.contact_origin[1]-scene[1]))
+        # The pelvis follows gradually when support switches between feet.
+        px,py=self.pelvis
+        change=dt*60
+        px+=max(-change,min(change,.45*dx-px))
+        py+=max(-change,min(change,.45*dy-py))
+        self.pelvis=(px,py)
+        return (x,y),(dx,dy)
+
+    def warm(self):
+        return all(self.clips.frame(self.prefix+"-"+side,0) is not None for side in ("left","right"))
+
+    @property
+    def cycle_distances(self):
+        values = []
+        for key in (self.prefix+"-left",self.prefix+"-right"):
+            raw = self.clips.specs.get(key,{}).get("cycle_distance",50)
+            values.append(float(raw) if isinstance(raw,(float,int)) and 24<=raw<=100 else 50.0)
+        return tuple(values)
+
+    def sample(self,ambient,now):
+        self.hit_targets = None
+        self.last_token = None
+        walking=ambient is not None and ambient.walking
+        if walking:
+            self.neutral_at = 0.0
+            self.yaw=ambient.facing
+            self.phase=ambient.step_phase
+            self.was_walking=True
+        elif self.last_at is None or abs(self.yaw)<.025:
+            self.last_at=None
+            self.was_walking=False
+            return None
+        else:
+            if self.was_walking:
+                self.neutral_at=now+abs(self.yaw)/3.5
+                self.was_walking=False
+            dt=max(0.0,min(.1,now-self.last_at))
+            self.yaw-=max(-3.5*dt,min(3.5*dt,self.yaw))
+        self.last_at=now
+        clip=self.prefix+("-left" if self.yaw<0 else "-right")
+        index = gait_index(self.yaw, self.phase, ambient.travel_stride if walking else None)
+        frame = self.clips.frame(clip,index/self.clips.fps)
+        if frame is not None:
+            self.last_token = (clip, index)
+            self.hit_targets = self.clips.hit_targets(self.last_token)
+        return frame

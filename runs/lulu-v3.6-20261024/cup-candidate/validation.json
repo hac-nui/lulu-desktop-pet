@@ -1,0 +1,39 @@
+{
+  "source_sha256": "7ee15301c7a5ae871c6cb92618d64cf8bdce4ea00ddea7b7830cad826ba6d47b",
+  "registration": {
+    "boxes": [
+      [
+        74,
+        17,
+        472,
+        687
+      ],
+      [
+        616,
+        17,
+        1014,
+        687
+      ],
+      [
+        1157,
+        17,
+        1557,
+        687
+      ],
+      [
+        1690,
+        17,
+        2090,
+        687
+      ]
+    ],
+    "scale": 0.24925373134328357,
+    "source_baseline": 687.0,
+    "anchor": "pants"
+  },
+  "frames": 72,
+  "bad_frames": [],
+  "clip_sha256": "cd55cd52d7f115fed7e5fe4e21bd0328b640a001b093f8e573cbe99b0b055d49",
+  "cup_join_exact": true,
+  "ok": true
+}

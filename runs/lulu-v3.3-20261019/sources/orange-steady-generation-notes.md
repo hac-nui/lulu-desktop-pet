@@ -1,0 +1,15 @@
+# 橘子扶稳候选素材
+
+后续采用记录：采用双姿势原图中的第一姿势和单独左侧补图，拒绝镜像小包的第二姿势。`tools/build_orange_steady.py` 按既有 reach 图集注册，左右各48帧，运行清单现58段。双手扶稳时球中心短暂收近到右158/左53逻辑坐标，圆半径18、脚底187不变，按平移距离同步旋转，随后回到原推球位置。`orange-preview/` 四场景通过（模拟时间与Tk输入回调，非原生输入），已查看左右 steady-contact.png 和左侧逐帧脸部。原生交互与全量发布验证仍待做。
+
+内置 ImageGen，参考 `runs/lulu-v3.2-20261019/sources/push-keyframes.png`。输出 `exec-3e443a78-ec8c-401a-a2a5-406668128a51.png` 保存为 `orange-steady-keyframes.png`。初审：第一姿势可继续注册检查；第二姿势把鱼包画到画面右侧，违反固定配饰方向，拒绝采用，不允许用镜像补齐。尚未接入运行素材。
+
+## 完整提示词
+
+Two full-body animation key poses in one horizontal row on transparent background, exact same soft 3D golden capybara Lulu as reference. Match the crouched forward leaning pose in reference's second and fifth characters: orange shorts, orange fruit on head, pale green strap and fish purse, never mirror accessories. Pose 1: leaning forward toward IMAGE RIGHT, both feet firmly planted, short knees bent, reaches BOTH small hands close together down toward a ball that would sit just outside the image-right foot. One hand remains as in reference reaching down-right; the other hand comes across the front of the body to carefully steady the same spot. No actual ball rendered: leave an empty circular space between the two curved palms. Head looks down at hands, small concentrated smile. Pose 2: independently drawn version reaching BOTH hands down toward IMAGE LEFT, purse stays in its reference place, not mirrored. Physically plausible modest two-hand reach, no stretched arms or twisted torso. Same scale, common feet baseline, camera and lighting as reference. EXACTLY two arms, two hands, two feet, two eyes, one mouth, two ears and one head orange. No text, no ground or shadow, no other props or effects. Full body in each pose with ample margin. Maintain the short plush capybara proportions. Wide sheet.
+
+## 左侧补图
+
+输出 `exec-7a147aa5-9896-452c-a75a-d003e8cc22ec.png` 保存为 `orange-steady-left.png`。初审鱼包在左侧/胸前，未镜像；仍需校准接触与插帧。
+
+ONE transparent full-body animation pose. Match Lulu EXACTLY to the reference sheet, specifically the FIFTH character from the left (the crouched character reaching down toward IMAGE LEFT). Keep its same frontal camera, foot positions, body proportions, orange head fruit and fish purse placement: purse is under the LEFT HALF OF THE FACE / near image-center-left, NEVER on image-right hip. Keep diagonal strap direction like the fifth reference. Change ONLY the arms: TWO short chubby arms now reach down toward IMAGE LEFT together, making a little empty curved space for steadying a small orange ball JUST OUTSIDE the image-left foot. No ball in the image. One arm is already reaching left in reference; bring the other hand across the front to meet it gently. Slight concentrated smile, eyes look down-left. Do not mirror a right-facing pose. No stretching arms longer than anatomically plausible, no extra hands, fingers, eyes, mouth, ears or props. Both feet on the same baseline. Entire full body with transparent margins, no text, background, floor or shadow. Soft 3D yellow capybara, orange cheeks and shorts, pale green diagonal strap, fish purse consistent with reference.

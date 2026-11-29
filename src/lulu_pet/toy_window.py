@@ -1,0 +1,318 @@
+"""A small, explicitly draggable prop window; never a fullscreen input overlay."""
+
+from __future__ import annotations
+
+import logging
+from time import perf_counter
+import tkinter as tk
+from math import pi
+from typing import Callable
+
+from lulu_pet.movement import Point
+from lulu_pet.frame_pacing import InteractionTimer
+from lulu_pet.session_presence import desktop_available
+from lulu_pet.window_styles import (
+    bind_context_menu, forward_overlay_close, native_mouse_state, noactivate_mover, overlay_background, sprite_label,
+)
+
+
+LOGGER = logging.getLogger(__name__)
+DRAG_POLL_MS = 4
+DISMISSED_DRAG_OPACITY = 0.04
+
+
+class ToyWindow:
+    def __init__(self, root: tk.Tk, image: tk.PhotoImage, color: str,
+                 on_grab: Callable[[Point], bool], on_drag: Callable[[Point], None],
+                 on_release: Callable[[Point], None], on_cancel: Callable[[], None],
+                 rotation_frames: list | None = None, *, free_drag: bool = False) -> None:
+        self.window = tk.Toplevel(root)
+        forward_overlay_close(self.window, root)
+        self.window.withdraw()
+        self.window.title("噜噜的小橘子")
+        self.window.overrideredirect(True)
+        self.window.attributes("-topmost", True)
+        background = overlay_background(self.window, color)
+        self.image = image
+        self.rotation_frames = rotation_frames or [image]
+        self.label = sprite_label(self.window, image=image, bg=background, bd=0, highlightthickness=0, cursor="hand2")
+        self.label.pack()
+        self.on_grab, self.on_drag, self.on_release = on_grab, on_drag, on_release
+        self.on_cancel = on_cancel
+        self.free_drag = free_drag
+        self.visible = False
+        self.dragging = False
+        self._gesture = 0
+        self._press_time = None
+        self._drag_job = None
+        self._dismiss_job = None
+        self._dismiss_point = None
+        self._move_native = None
+        self._last_pointer = None
+        self._drag_foreground = None
+        self._native_capture = None
+        self._drag_timer = InteractionTimer()
+        self._saw_primary_down = False
+        self._first_button_up = None
+        self.closed = False
+        self.retiring = False
+        self.retire_job = None
+        self.opacity = 1.0
+        self.label.bind("<ButtonPress-1>", self._press)
+        self.label.bind("<B1-Motion>", self._drag)
+        self.label.bind("<ButtonRelease-1>", self._release)
+        bind_context_menu(self.label, lambda event: on_cancel())
+        self.window.bind("<Escape>", lambda event: on_cancel())
+        self.window.bind("<Unmap>", self._unmap)
+
+    def show(self, center: Point, angle: float = 0.0, opacity: float = 1.0) -> None:
+        image = self.rotation_frames[round(angle / (2 * pi) * len(self.rotation_frames)) % len(self.rotation_frames)]
+        self._show(center, image, opacity)
+
+    def _show(self, center: Point, image: tk.PhotoImage, opacity: float) -> None:
+        if self.closed or self._dismiss_job is not None:
+            return
+        if self.retire_job is not None:
+            self.window.after_cancel(self.retire_job)
+            self.retire_job = None
+        self.retiring = False
+        if abs(self.opacity - opacity) > 0.001:
+            self.window.attributes("-alpha", opacity)
+            self.opacity = opacity
+        if image is not self.image:
+            self.image = image
+            self.label.configure(image=image)
+        self._place(center, immediate=self.dragging)
+        if not self.visible and self.window.master.state() != "withdrawn":
+            if self.free_drag:
+                try:
+                    self._move_native = noactivate_mover(self.window)
+                except OSError:
+                    LOGGER.exception("Could not show the orange without activating it")
+                    self.on_cancel()
+                    return
+            self.window.deiconify()
+            self.visible = True
+
+    def hide(self) -> None:
+        if self.closed:
+            return
+        if self.retire_job is not None:
+            self.window.after_cancel(self.retire_job)
+            self.retire_job = None
+        self.retiring = False
+        self._clear_drag()
+        self.visible = False
+        if self._dismiss_job is not None:
+            return
+        if self._native_capture is not None and self._follow_dismissed_drag():
+            self._drag_timer.set_active(True)
+            self.opacity = DISMISSED_DRAG_OPACITY
+            self.window.attributes("-alpha", self.opacity)
+            self._dismiss_job = self.window.after(DRAG_POLL_MS, self._poll_dismissal)
+            return
+        self._finish_hiding()
+
+    def retire(self) -> None:
+        if self.closed or not self.visible:
+            return
+        if self.retiring:
+            return
+        self._clear_drag()
+        self.retiring = True
+        start = self.opacity
+        started_at = perf_counter()
+        duration = 9 * .016
+
+        def fade():
+            if self.closed or not self.retiring:
+                return
+            self.retire_job = None
+            progress = min(1.0, (perf_counter() - started_at) / duration)
+            self.opacity = start * (1 - progress)
+            self.window.attributes("-alpha", max(0, self.opacity))
+            if progress >= 1:
+                self.hide()
+            else:
+                remaining_ms = max(1, round(1000 * duration * (1 - progress)))
+                self.retire_job = self.window.after(min(16, remaining_ms), fade)
+        self.retire_job = self.window.after(16, fade)
+
+    def close(self) -> None:
+        if not self.closed:
+            self.hide()
+            if self._dismiss_job is not None:
+                self._finish_hiding()
+            self.closed = True
+            self.window.destroy()
+
+    def follow_drag(self, center: Point) -> None:
+        if self.free_drag and self.dragging and self.visible:
+            self._place(center, immediate=True)
+
+    def _press(self, event: tk.Event) -> None:
+        if self.closed or self.retiring or self.dragging or self._dismiss_job is not None:
+            return
+        if not (0 <= event.x < self.image.width() and 0 <= event.y < self.image.height()):
+            return
+        if self.label.tk.getboolean(self.label.tk.call(str(self.image),"transparency","get",event.x,event.y)):
+            return
+        point = Point(event.x_root, event.y_root)
+        if not self.on_grab(point) or self.closed:
+            return
+        self.dragging = True
+        self._gesture += 1
+        self._press_time = getattr(event, "time", None)
+        self._last_pointer = point
+        self.label.configure(cursor="fleur")
+        if self.free_drag and self.label.winfo_viewable():
+            # Tk already starts an implicit button capture. An explicit grab-release
+            # while the physical button is down can replay a press into the app below.
+            native = native_mouse_state()
+            if native is None:
+                self._finish_drag(self._gesture)
+                return
+            self._drag_foreground = native.foreground
+            self._native_capture = native.capture
+            self._saw_primary_down = native.primary_down
+            self._drag_timer.set_active(True)
+            self._schedule_drag_poll(self._gesture)
+        elif not self.free_drag and self.label.winfo_viewable():
+            try:
+                self.label.grab_set()
+            except tk.TclError:
+                self._finish_drag(self._gesture)
+
+    def _drag(self, event: tk.Event) -> None:
+        point = Point(event.x_root, event.y_root)
+        if self.free_drag and self._native_capture is not None:
+            # A queued motion can describe a point the Windows cursor already
+            # left. Moving back there briefly uncovers the current hotspot.
+            state = native_mouse_state()
+            if (state is None or not state.primary_down or state.capture != self._native_capture
+                    or state.foreground != self._drag_foreground):
+                return
+            point = state.point
+        if self._dismiss_job is not None:
+            self._place_dismissed_drag(point)
+        else:
+            self._move_drag(point)
+
+    def _release(self, event: tk.Event) -> None:
+        release_time = getattr(event, "time", None)
+        if isinstance(release_time, int) and isinstance(self._press_time, int):
+            # Tk mouse times use the Win32 millisecond counter, including wraparound.
+            if (release_time - self._press_time) & 0x80000000:
+                return
+        if self._dismiss_job is not None:
+            if not self._follow_dismissed_drag():
+                self._finish_hiding()
+            return
+        self._finish_drag(self._gesture, Point(event.x_root, event.y_root))
+
+    def _move_drag(self, point: Point) -> None:
+        if self.dragging and self._last_pointer != point:
+            self._last_pointer = point
+            self.on_drag(point)
+
+    def _schedule_drag_poll(self, gesture: int) -> None:
+        self._drag_job = self.window.after(DRAG_POLL_MS, self._poll_drag, gesture)
+
+    def _poll_drag(self, gesture: int) -> None:
+        if not self.dragging or gesture != self._gesture:
+            return
+        self._drag_job = None
+        native = native_mouse_state()
+        if native is None or native.foreground != self._drag_foreground or self.label.grab_current() is not None:
+            self._finish_drag(gesture)
+            return
+        if native.primary_down:
+            if self._native_capture is not None and native.capture != self._native_capture:
+                self._finish_drag(gesture)
+                return
+            self._saw_primary_down = True
+            self._first_button_up = None
+            self._move_drag(native.point)
+        elif not desktop_available():
+            self._finish_drag(gesture)
+            return
+        elif self._first_button_up is not None:
+            point = self._first_button_up if self._saw_primary_down else None
+            self._finish_drag(gesture, point)
+            return
+        else:
+            # Give the normal Tk button-release event priority over the fallback.
+            self._first_button_up = native.point
+        self._schedule_drag_poll(gesture)
+
+    def _unmap(self, event: tk.Event) -> None:
+        if event.widget is self.window:
+            if self._dismiss_job is not None:
+                self._finish_hiding()
+            self._finish_drag(self._gesture)
+
+    def _finish_drag(self, gesture: int, point: Point | None = None) -> None:
+        if not self.dragging or gesture != self._gesture:
+            return
+        self._clear_drag()
+        if point is None:
+            self.on_cancel()
+        else:
+            self._native_capture = None
+            self.on_release(point)
+
+    def _clear_drag(self) -> None:
+        if not self.dragging:
+            return
+        self._drag_timer.set_active(False)
+        self.dragging = False
+        if self._drag_job is not None:
+            self.window.after_cancel(self._drag_job)
+            self._drag_job = None
+        if not self.free_drag and self.label.grab_current() is self.label:
+            self.label.grab_release()
+        self._first_button_up = None
+        self.label.configure(cursor="hand2")
+
+    def _follow_dismissed_drag(self) -> bool:
+        native = native_mouse_state()
+        if (native is None or not native.primary_down or native.capture != self._native_capture
+                or not desktop_available()):
+            return False
+        # Tk apps on Windows reconstruct button state beneath the cursor on a timer.
+        # Keep the tiny prop covering the cursor until the original button is up.
+        self._place_dismissed_drag(native.point)
+        return True
+
+    def _place_dismissed_drag(self, point: Point) -> None:
+        if point != self._dismiss_point:
+            self._dismiss_point = point
+            self._place(point, immediate=True)
+
+    def _poll_dismissal(self) -> None:
+        self._dismiss_job = None
+        if self._follow_dismissed_drag():
+            self._dismiss_job = self.window.after(DRAG_POLL_MS, self._poll_dismissal)
+        else:
+            self._finish_hiding()
+
+    def _finish_hiding(self) -> None:
+        self._drag_timer.set_active(False)
+        if self._dismiss_job is not None:
+            self.window.after_cancel(self._dismiss_job)
+            self._dismiss_job = None
+        self._dismiss_point = self._native_capture = None
+        self._move_native = None
+        self.window.withdraw()
+
+    def _place(self, center: Point, *, immediate: bool = False) -> None:
+        width, height = self.image.width(), self.image.height()
+        left, top = center.x - width // 2, center.y - height // 2
+        if immediate and self._move_native is not None:
+            try:
+                self._move_native(left, top)
+                return
+            except OSError:
+                LOGGER.warning("Immediate orange window movement failed; using Tk positioning", exc_info=True)
+                self._move_native = None
+        self.window.geometry(f"{width}x{height}+{left}+{top}")

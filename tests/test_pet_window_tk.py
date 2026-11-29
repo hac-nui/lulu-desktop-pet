@@ -1,0 +1,263 @@
+import sys
+import tkinter as tk
+import unittest
+from dataclasses import replace
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from lulu_pet.companion import Action, Companion, Gaze, begin, pose_for
+from lulu_pet.movement import Point
+from lulu_pet.pet_state import PetMood
+from lulu_pet.pet_window import PetWindow
+
+
+class PetWindowTkTests(unittest.TestCase):
+    def setUp(self):
+        self.root = tk.Tk()
+        self.root.withdraw()
+        self.callback_errors = []
+        self.root.report_callback_exception = lambda *error: self.callback_errors.append(error)
+        self.window = PetWindow(self.root, Path(__file__).resolve().parents[1] / "assets" / "lulu")
+        if sys.platform == "darwin":
+            # Aqua can report a 1x1 client area until a withdrawn window maps.
+            self.root.deiconify()
+        self.root.update_idletasks()
+
+    def tearDown(self):
+        self.window.close()
+        self.assertEqual(self.callback_errors, [])
+
+    def test_menu_actions_update_real_tk_controls(self):
+        self.window.interaction_menu.invoke(0)
+        self.assertEqual(self.window.state.mood, PetMood.HAPPY)
+        self.window.interaction_menu.invoke(1)
+        self.assertEqual(self.window.companion.action, Action.FEED)
+        self.assertEqual(self.window.state.mood, PetMood.HAPPY)
+        self.window.interaction_menu.invoke(2)
+        self.assertIsNotNone(self.window.state.rest_until)
+        self.window.modes_menu.invoke(0)
+        self.assertFalse(self.window.state.chase_enabled)
+        self.window.modes_menu.invoke(1)
+        self.assertTrue(self.window.state.quiet_mode)
+        self.window.modes_menu.invoke(2)
+        frame = self.window.frame_index
+        self.assertTrue(self.window.state.paused)
+        self.root.after_cancel(self.window.frame_job)
+        self.window._advance_frame()
+        self.assertEqual(frame, self.window.frame_index)
+        self.window.modes_menu.invoke(2)
+        self.assertFalse(self.window.state.paused)
+
+    def test_bindings_and_double_release_do_not_override_feedback(self):
+        self.assertEqual(self.root.bind("<ButtonPress-1>"), "")
+        self.assertNotEqual(self.window.label.bind("<ButtonPress-1>"), "")
+        event = self.event_at(96, 30)
+        self.window._on_double_click(event)
+        until = self.window.happy_until
+        self.window._on_release(event)
+        self.assertEqual(self.window.happy_until, until)
+        self.root.update()
+
+    def test_close_cancels_timers_and_can_be_called_twice(self):
+        one_off = self.root.after(60_000, self.fail, "one-off callback ran during shutdown")
+        warmup = self.root.after_idle(self.fail, "idle callback ran during shutdown")
+        jobs = (self.window.frame_job, self.window.state_job, self.window.motion_job, one_off, warmup)
+        self.assertTrue(all(job in self.root.tk.call("after", "info") for job in jobs))
+        self.window.close()
+        self.window.close()
+        self.assertTrue(all(job not in self.root.tk.call("after", "info") for job in jobs))
+
+    def event_at(self, x, y):
+        return SimpleNamespace(x_root=self.window.label.winfo_rootx() + x,
+                               y_root=self.window.label.winfo_rooty() + y)
+
+    def tick_state(self, timestamp):
+        self.root.after_cancel(self.window.state_job)
+        with patch("lulu_pet.pet_window.time.monotonic", return_value=timestamp):
+            self.window._advance_state()
+
+    def test_transparent_space_does_not_respond_to_clicks(self):
+        before = self.window.state
+        self.assertFalse(self.window._opaque_at(0, 0))
+        self.window._on_press(self.event_at(0, 0))
+        self.assertEqual(self.window.state, before)
+
+    def test_head_drag_pets_while_body_drag_moves_window(self):
+        with patch("lulu_pet.pet_window.time.monotonic", return_value=100.0):
+            self.window._on_press(self.event_at(96, 65))
+        self.assertEqual(self.window.companion.action, Action.PET)
+        self.assertFalse(self.window.drag_active)
+        position = (self.root.winfo_x(), self.root.winfo_y())
+        for timestamp, x in ((100.2, 101), (100.4, 109)):
+            with patch("lulu_pet.pet_window.time.monotonic", return_value=timestamp):
+                self.window._on_drag(self.event_at(x, 65))
+        self.assertEqual(self.window.companion.strokes, 2)
+        self.assertEqual(position, (self.root.winfo_x(), self.root.winfo_y()))
+        self.window._on_release(self.event_at(109, 65))
+        self.assertEqual(self.window.companion.action, Action.CUDDLE)
+        self.window.companion = begin(self.window.companion, Action.NONE, 101.0)
+        self.window._show_current_frame()
+        press = self.event_at(112, 160)
+        self.window._on_press(press)
+        self.assertIsNotNone(self.window.drag_offset)
+        moved = SimpleNamespace(x_root=press.x_root + 20, y_root=press.y_root + 12)
+        self.window._on_drag(moved)
+        self.assertTrue(self.window.drag_active)
+        self.window._on_release(moved)
+
+    def test_pouch_click_really_feeds_and_repeated_feeding_is_full(self):
+        with patch("lulu_pet.pet_window.time.monotonic", return_value=100.0):
+            event = self.event_at(60, 145)
+            self.window._on_press(event)
+            self.window._on_release(event)
+        self.assertEqual(self.window.companion.action, Action.FEED)
+        self.tick_state(102.0)
+        self.assertEqual(self.window.companion.action, Action.FEED)
+        self.tick_state(106.0)
+        self.assertEqual(self.window.companion.action, Action.NONE)
+        with patch("lulu_pet.pet_window.time.monotonic", return_value=110.0):
+            self.window._feed_from_menu()
+        self.assertEqual(self.window.companion.action, Action.FULL)
+
+    def test_finished_meal_and_satiety_release_on_the_presentation_tick(self):
+        from lulu_pet.companion import DURATIONS
+        for action in (Action.FEED, Action.FULL):
+            with self.subTest(action=action):
+                self.window.companion = begin(self.window.companion, action, 100)
+                with patch("time.monotonic", return_value=100 + DURATIONS[action] + .002):
+                    self.window._advance_frame()
+                self.assertEqual(self.window.companion.action, Action.NONE)
+
+    def test_meal_cooldown_tracks_the_visible_meal_after_an_outgoing_pose(self):
+        from lulu_pet.companion import FEED_COOLDOWN, FEED_SECONDS
+        with patch("time.monotonic", return_value=100), patch.object(
+                self.window.animator, "finish_reaction_before", return_value=100.35):
+            self.window._feed_from_menu()
+            self.window._show_current_frame()
+        meal = self.window.companion
+        self.assertAlmostEqual(meal.started_at, 100.35)
+        self.assertAlmostEqual(meal.feed_available_at - meal.started_at, FEED_SECONDS + FEED_COOLDOWN)
+
+    def test_repeated_feed_command_does_not_rearm_a_hidden_happy_wave(self):
+        for work in (False, True):
+            with self.subTest(work=work):
+                self.window.state = replace(self.window.state, work_mode=work)
+                self.window.companion = replace(self.window.companion, action=Action.NONE,
+                                                feed_available_at=150)
+                with patch("time.monotonic", return_value=100):
+                    self.window._feed_from_menu()
+                self.assertEqual(self.window.companion.action, Action.FULL)
+                first = self.window.companion
+                with patch("time.monotonic", return_value=101.56):
+                    self.window._feed_from_menu()
+                self.assertIs(self.window.companion, first)
+                self.assertLessEqual(self.window.happy_until, 100)
+                with patch("time.monotonic", return_value=101.85):
+                    self.window._advance_state()
+                self.assertEqual(self.window.companion.action, Action.NONE)
+                self.assertEqual(self.window.state.mood, PetMood.IDLE)
+
+    def test_sleep_wakes_before_feeding_or_petting(self):
+        with patch("lulu_pet.pet_window.time.monotonic", return_value=100.0):
+            self.window._rest_from_menu()
+        self.assertEqual(self.window.companion.action, Action.SLEEP)
+        with patch("lulu_pet.pet_window.time.monotonic", return_value=104.0):
+            self.window._feed_from_menu()
+        self.assertEqual(self.window.companion.action, Action.WAKE)
+        self.tick_state(105.7)
+        self.assertEqual(self.window.companion.action, Action.FEED)
+
+    def test_pause_keeps_action_frame_and_resumes_its_clock(self):
+        with patch("lulu_pet.pet_window.time.monotonic", return_value=100.0):
+            self.window._feed_from_menu()
+        self.window.paused_var.set(True)
+        with patch("lulu_pet.pet_window.time.monotonic", return_value=101.0):
+            self.window._toggle_paused()
+        frame = self.window.display_frame
+        with patch("lulu_pet.pet_window.time.monotonic", return_value=150.0):
+            self.window._show_current_frame()
+        self.assertEqual(frame, self.window.display_frame)
+        self.window.paused_var.set(False)
+        with patch("lulu_pet.pet_window.time.monotonic", return_value=151.0):
+            self.window._toggle_paused()
+        self.assertEqual(self.window.companion.started_at, 150.0)
+        self.assertGreater(self.window.companion.feed_available_at, 195.0)
+
+    def test_palm_hover_completes_highfive_using_the_actual_sprite(self):
+        with patch("lulu_pet.pet_window.time.monotonic", return_value=100.0):
+            self.window._highfive_from_menu()
+        self.tick_state(100.6)
+        self.root.after_cancel(self.window.motion_job)
+        x, y = self.window.label.winfo_rootx(), self.window.label.winfo_rooty()
+        with patch("lulu_pet.pet_window.desktop_pointer", return_value=Point(x + 50, y + 90)), \
+             patch("lulu_pet.pet_window.time.monotonic", return_value=100.7):
+            self.window._advance_motion()
+        self.assertEqual(self.window.companion.action, Action.CONTACT)
+
+    def test_quiet_mode_suppresses_habits_and_neglect_can_settle_to_sleep(self):
+        self.window.state = replace(self.window.state, quiet_mode=True, last_interaction_at=0.0)
+        self.window.companion = Companion.new(0.0)
+        self.tick_state(100.0)
+        self.assertEqual(self.window.companion.action, Action.NONE)
+        self.assertEqual(self.window.state.mood, PetMood.IDLE)
+        self.window.state = replace(self.window.state, quiet_mode=False, chase_enabled=False)
+        self.tick_state(309.0)
+        self.assertEqual(self.window.companion.action, Action.SLEEP)
+
+    def test_crying_is_brief_then_holds_the_pouch(self):
+        self.window.state = replace(self.window.state, mood=PetMood.CRYING, last_interaction_at=0.0)
+        with patch("lulu_pet.pet_window.time.monotonic", return_value=181.0):
+            self.assertIs(self.window._current_frames(), self.window.frames["crying"])
+        with patch("lulu_pet.pet_window.time.monotonic", return_value=188.0):
+            self.assertIs(self.window._current_frames(), self.window.frames["waiting"])
+
+    def test_new_frames_fit_the_same_cell_and_have_clear_corners(self):
+        for name in ("gaze", "petting", "feeding", "sleep", "highfive", "adjust_hat", "protect_hat", "full", "attention"):
+            for frame in self.window.frames[name]:
+                self.assertEqual((frame.width(), frame.height()), (192, 208))
+                self.assertTrue(frame.transparency_get(0, 0))
+                self.assertTrue(frame.transparency_get(191, 207))
+
+    def test_framed_window_uses_client_coordinates_for_the_pouch(self):
+        self.root.overrideredirect(False)
+        self.root.deiconify()
+        self.root.update()
+        event = self.event_at(60, 145)
+        self.window._on_press(event)
+        self.window._on_release(event)
+        self.assertEqual(self.window.companion.action, Action.FEED)
+
+    def test_gaze_displays_eyes_before_the_head_follows(self):
+        self.window.state = replace(self.window.state, mood=PetMood.IDLE)
+        self.window.gaze = Gaze(x=1.0, y=0.0, direction=2, head_ready_at=101.0)
+        with patch("lulu_pet.pet_window.time.monotonic", return_value=100.3):
+            self.window._show_current_frame()
+        self.assertIs(self.window.source_frame, self.window.frames["attention"][1])
+        with patch("lulu_pet.pet_window.time.monotonic", return_value=101.6):
+            self.window._show_current_frame()
+        self.assertIs(self.window.source_frame, self.window.frames["gaze"][2])
+
+    def test_pause_freezes_a_base_animation_without_switching_to_idle(self):
+        self.window.state = replace(self.window.state, mood=PetMood.ANGRY)
+        self.window.frame_index = 2
+        self.window._show_current_frame()
+        before = self.window.display_frame
+        self.window.paused_var.set(True)
+        self.window._toggle_paused()
+        self.assertEqual(self.window.state.mood, PetMood.ANGRY)
+        self.assertEqual(self.window.frame_index, 2)
+        self.assertIs(self.window.display_frame, before)
+
+    def test_hovering_near_crown_lowers_head_after_a_short_wait(self):
+        x, y = self.window.label.winfo_rootx(), self.window.label.winfo_rooty()
+        with patch("lulu_pet.pet_window.desktop_pointer", return_value=Point(x + 96, y + 30)):
+            for step in range(36):
+                self.root.after_cancel(self.window.motion_job)
+                with patch("lulu_pet.pet_window.time.monotonic", return_value=100.0 + step * 0.033):
+                    self.window._advance_motion()
+        self.assertEqual(self.window.gaze.direction, 4)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,58 @@
+{
+  "source_sha256": "03a193c1b63a3d5cb9aec249a53cc1d99ec6feebfa949ea2aeec7a9a4a739bc8",
+  "registration": {
+    "boxes": [
+      [
+        55,
+        25,
+        559,
+        687
+      ],
+      [
+        640,
+        23,
+        1026,
+        685
+      ],
+      [
+        1160,
+        24,
+        1554,
+        685
+      ],
+      [
+        1695,
+        25,
+        2080,
+        686
+      ]
+    ],
+    "scale": 0.25226586102719034,
+    "source_baseline": 686.5,
+    "anchor": "pants"
+  },
+  "clips": {
+    "rest-stretch": {
+      "frames": 90,
+      "sha256": "cefab3e48997d788a38d90cba54470236305a3f6dc56532072aa202bc5b5303e"
+    },
+    "rest-look": {
+      "frames": 36,
+      "sha256": "2241b8eebd73fb3b7935d7d830cc593f569e3646580cc427798aa8f205fba441"
+    },
+    "rest-cup-enter": {
+      "frames": 36,
+      "sha256": "a0ed5352294650dc5f4f014cd3a36e62a49a6e4b33ccf448462eacae8498461b"
+    },
+    "rest-cup-hold": {
+      "frames": 24,
+      "sha256": "27d10fcde577798746cdd6cd5d749dec217cf64f84585c1bd06a9f52272dff82"
+    },
+    "rest-cup-close": {
+      "frames": 27,
+      "sha256": "51872954dad600b8ab6bbc2efcc7acf8314379a2872ef003606ff7e342f990da"
+    }
+  },
+  "errors": [],
+  "ok": true
+}

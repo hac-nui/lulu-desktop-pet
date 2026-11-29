@@ -1,0 +1,73 @@
+{
+  "source_sha256": "7a941f4fb5095da32fe5074c9a56877fea5d19c444e7def647bd3033c865ca92",
+  "registration": {
+    "boxes": [
+      [
+        23,
+        93,
+        351,
+        605
+      ],
+      [
+        386,
+        94,
+        713,
+        605
+      ],
+      [
+        757,
+        94,
+        1091,
+        605
+      ],
+      [
+        1109,
+        96,
+        1435,
+        605
+      ],
+      [
+        1464,
+        91,
+        1791,
+        607
+      ],
+      [
+        1825,
+        94,
+        2149,
+        605
+      ]
+    ],
+    "scale": 0.326171875,
+    "source_baseline": 605.0,
+    "anchor": "pants"
+  },
+  "rejected_source_indices": [
+    2
+  ],
+  "clips": {
+    "touch-relax-enter": {
+      "frames": 36,
+      "sha256": "3fa666ca98424df0a8358a52edee42e0883735b2d7aa8b1ca7d3df9435524aa9"
+    },
+    "touch-relax-hold": {
+      "frames": 24,
+      "sha256": "4f93a99ea28dade6198b809873dc7c100f4aa5732677056d72f3ecc00268ea44"
+    },
+    "touch-relax-exit": {
+      "frames": 24,
+      "sha256": "9b711b342d2498622353ad8142639dfb940160a81bab839fce81129e39be9c53"
+    },
+    "touch-nuzzle": {
+      "frames": 36,
+      "sha256": "f61f82b8505cfd32e8b0b840803c0be37f128f91881799c4dd9e8c3f144e23eb"
+    },
+    "touch-boop": {
+      "frames": 36,
+      "sha256": "00b2a6f80a0806f1d66d6268398826bafec3c0cfdbacbef06be737c2b2adf636"
+    }
+  },
+  "errors": [],
+  "ok": true
+}

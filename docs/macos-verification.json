@@ -1,0 +1,144 @@
+{
+  "archive": "Lulu-3.12.0-motion.19-macOS-x86_64.zip",
+  "archive_sha256": "3ce1caecc469807ae998a600e0b2469954b3a8b0dba22373a6969c4341b9f587",
+  "macos_version": "14.6.1",
+  "hardware": "Intel Core i7-9750H",
+  "architecture": "x86_64",
+  "version": "3.12.0-motion.19",
+  "ok": true,
+  "bundle_identifier": "local.lulu.desktoppet",
+  "expected_clips": 182,
+  "codesign_verified": true,
+  "desktop_compositing": {
+    "width_points": 192.0,
+    "height_points": 208.0,
+    "transparent_pixels": 104356,
+    "opaque_pixels": 52340,
+    "window_level": 19,
+    "screenshot_pixels": [
+      384,
+      416
+    ]
+  },
+  "native_code": {
+    "executable_architectures": [
+      "x86_64"
+    ],
+    "native_file_count": 47,
+    "incompatible_native_files": {},
+    "ok": true
+  },
+  "sessions": {
+    "desktop": {
+      "ok": true,
+      "checks": {
+        "launchservices_completed": true,
+        "clean_shutdown": true,
+        "no_python_crash": true,
+        "version_matches": true,
+        "runtime_architecture_matches": true,
+        "frozen": true,
+        "running_bundle_executable": true,
+        "assets_present": true,
+        "python_paths_in_bundle": true,
+        "tcl_tk_in_bundle": true,
+        "tcl_tk_8_6": true,
+        "aqua_window_ready": true,
+        "cocoa_status_item_ready": true,
+        "pymunk_ready": true,
+        "all_clips_decoded": true
+      },
+      "clip_count": 182,
+      "display_count": 1,
+      "tcl_patchlevel": "8.6.14",
+      "tk_patchlevel": "8.6.14",
+      "window_size_points": [
+        192,
+        208
+      ],
+      "game_phases": [],
+      "actions": [],
+      "speech_observed": false
+    },
+    "orange_fetch": {
+      "ok": true,
+      "checks": {
+        "launchservices_completed": true,
+        "clean_shutdown": true,
+        "no_python_crash": true,
+        "version_matches": true,
+        "runtime_architecture_matches": true,
+        "frozen": true,
+        "running_bundle_executable": true,
+        "assets_present": true,
+        "python_paths_in_bundle": true,
+        "tcl_tk_in_bundle": true,
+        "tcl_tk_8_6": true,
+        "aqua_window_ready": true,
+        "cocoa_status_item_ready": true,
+        "pymunk_ready": true,
+        "all_clips_decoded": true,
+        "orange_fetch_progressed": true
+      },
+      "clip_count": 182,
+      "display_count": 1,
+      "tcl_patchlevel": "8.6.14",
+      "tk_patchlevel": "8.6.14",
+      "window_size_points": [
+        192,
+        208
+      ],
+      "game_phases": [
+        "offer",
+        "ready"
+      ],
+      "actions": [
+        "none"
+      ],
+      "speech_observed": false
+    },
+    "cup_story": {
+      "ok": true,
+      "checks": {
+        "launchservices_completed": true,
+        "clean_shutdown": true,
+        "no_python_crash": true,
+        "version_matches": true,
+        "runtime_architecture_matches": true,
+        "frozen": true,
+        "running_bundle_executable": true,
+        "assets_present": true,
+        "python_paths_in_bundle": true,
+        "tcl_tk_in_bundle": true,
+        "tcl_tk_8_6": true,
+        "aqua_window_ready": true,
+        "cocoa_status_item_ready": true,
+        "pymunk_ready": true,
+        "all_clips_decoded": true,
+        "cup_story_progressed": true,
+        "cup_story_speech_visible": true
+      },
+      "clip_count": 182,
+      "display_count": 1,
+      "tcl_patchlevel": "8.6.14",
+      "tk_patchlevel": "8.6.14",
+      "window_size_points": [
+        192,
+        208
+      ],
+      "game_phases": [],
+      "actions": [
+        "none",
+        "rest_close",
+        "story-cup-enter",
+        "story-cup-steady",
+        "story-cup-wait"
+      ],
+      "speech_observed": true
+    }
+  },
+  "apple_silicon": {
+    "arm64_binary_dependencies_available": true,
+    "hardware_verified": false
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "pools": {
+    "idle": {"bag": 4, "hat": 3, "wave": 2, "highfive": 2},
+    "story": {"hat_tilt": 4, "bag_search": 3, "nuzzle": 2, "invite_play": 1, "highfive": 1, "balance": 2, "story-cup-enter": 1, "story-gift-invite": 1},
+    "work": {"work_breathe": 6, "work_nap": 2, "work_stretch": 2},
+    "solitary": {"idle_look": 4, "idle_doze": 3, "idle_pouch": 3, "idle_stretch": 3, "idle_cheek": 3, "bag": 2, "hat": 2},
+    "work-idle": {"idle_look": 5, "idle_doze": 4, "work_breathe": 5, "work_nap": 1, "work_stretch": 2},
+    "post-fetch": {"bag": 4, "work_breathe": 5, "hat": 1},
+    "post-meal": {"work_breathe": 5, "hat": 2, "wave": 1}
+  }
+}

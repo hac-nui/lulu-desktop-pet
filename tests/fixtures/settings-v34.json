@@ -1,0 +1,30 @@
+{
+  "version": 3,
+  "position": [600, 360],
+  "chase_enabled": false,
+  "quiet_mode": true,
+  "work_mode": true,
+  "break_minutes": 25,
+  "rest_minutes": 3,
+  "size_percent": 100,
+  "confine_screen": true,
+  "allow_throw": false,
+  "coordinate_space": "native",
+  "nest_position": null,
+  "nest_enabled": false,
+  "nest_color": "blue",
+  "interaction_frequency": "lively",
+  "last_greeting_day": "2026-10-22",
+  "life_reminders": {
+    "water_enabled": true,
+    "water_minutes": 45,
+    "toilet_enabled": true,
+    "toilet_minutes": 120,
+    "schedule_enabled": false,
+    "start_minute": 1320,
+    "end_minute": 360,
+    "weekdays_only": false,
+    "private_toilet": true
+  },
+  "bond": {"visits": 7, "pets": 42, "highfives": 5, "games": 3, "dances": 8, "work_sessions": 2}
+}

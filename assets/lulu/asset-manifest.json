@@ -1,0 +1,52 @@
+{
+  "petId": "lulu",
+  "displayName": "水豚噜噜",
+  "style": "3d-soft-toy",
+  "frameSize": {
+    "width": 192,
+    "height": 208
+  },
+  "propSize": {
+    "width": 48,
+    "height": 48
+  },
+  "states": [
+    "idle",
+    "waiting",
+    "crying",
+    "angry",
+    "chase",
+    "poke",
+    "happy",
+    "talking",
+    "thinking",
+    "failed",
+    "gaze",
+    "petting",
+    "feeding",
+    "sleep",
+    "highfive",
+    "adjust_hat",
+    "protect_hat",
+    "full",
+    "attention",
+    "fetch",
+    "social",
+    "props"
+  ],
+  "framePattern": "assets/lulu/<state>/frame_###.png",
+  "frameCounts": {
+    "petting": 6,
+    "feeding": 8,
+    "gaze": 8,
+    "sleep": 8,
+    "highfive": 6,
+    "adjust_hat": 6,
+    "protect_hat": 6,
+    "full": 6,
+    "attention": 4,
+    "fetch": 8,
+    "social": 8,
+    "props": 2
+  }
+}

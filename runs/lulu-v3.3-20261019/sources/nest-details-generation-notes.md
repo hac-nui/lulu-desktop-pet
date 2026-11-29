@@ -1,0 +1,9 @@
+# 小窝细节候选
+
+后续采用：`tools/build_nest_details.py` 注册到既有nest-loop，生成 nest-settle 90帧与 nest-doze 54帧，已接开发播放器。坐下0.8秒后整理包/哈欠，之后常规睡眠；低频点头受互动频率与安静/工作模式约束。醒来时从当前详细姿势回到共同坐姿再播放既有单眼醒来；拖动有独立连续起身段。生产回放见 ../nest-preview-blue、../nest-preview-pink-small-r2、../nest-preview-mint-large。正常醒来返回原位置，手动摸醒留在手边。原生鼠标与成品验收仍待做。
+
+内置 ImageGen，参考 `runs/lulu-responsive-2026-10-19/nest-candidate/keyframes.png` 的第三个坐姿。输出 `exec-db479799-28df-42af-8460-8c6b5bdd9b0d.png` 已保存为 `nest-details.png`。三姿势：整理包、打哈欠、轻轻低头打盹。初审坐姿/脚/鱼包/五官正确，尚未注册或接入。后续必须对齐既有 nest-loop 的脚底与坐垫接触点，验证回窝、坐下、睡眠、醒来及手动打断，不以生成成功作完成。
+
+## 完整提示词
+
+Animation keyframe sheet, THREE seated poses of exactly Lulu from the reference. Use the THIRD character in the reference, the small seated sleepy golden capybara, as the strict pose/proportion reference. Seated on its bottom, two short rounded feet extend forward, orange shorts, both feet and bottom share the same ground baseline. Head orange, pale green crossbody strap and fish purse held in front slightly IMAGE LEFT, identical size and position in all poses. Pose 1: seated awake, looks gently down, both small hands adjust the fish purse on its lap, a cozy settling-in gesture. Pose 2: same seated body and feet, one hand near mouth as it gives a small sleepy yawn, eyes gently closed, ONE modest oval open mouth. Pose 3: same seated body and feet, both hands relaxed on lap and purse, eyes closed, head dips slightly forward in a drowsy nod, mouth tiny and relaxed. Preserve the rounded plush 3D yellow/orange rendering, exact same character, no new accessories. Exactly TWO arms/hands, two feet, two ears, two eyes or eyelids, ONE mouth, one orange. Feet and bottom never move or lift. No cushion in artwork, no background, no floor, shadow, text, sleep symbols or effects. Genuine transparent background, three separate full-body poses in a single horizontal row, generous margins, no standing pose, no mirrored purse.

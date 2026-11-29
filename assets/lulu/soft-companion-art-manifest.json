@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "generation": "built-in ImageGen",
+  "interpolation": "local RIFE v4.6",
+  "sources": {
+    "runs/lulu-v3.3-20261019/sources/dance-feet.png": "cd87b978b5ad7c208aaca59f04e800068bd8e36c692711e310268558e9c44874",
+    "runs/lulu-v3.3-20261019/sources/dance-upper.png": "9236e4e8b694c4cca60f5a63d987931a1476316fabc4fabfe70d2cb89680ae7e",
+    "runs/lulu-v3.3-20261019/sources/dance-left.png": "5df9b500b560478f7e5e6dfc7976db1eac82514363a26ba95517d99e358c1f2e",
+    "runs/lulu-v3.3-20261019/sources/dance-generation-notes.md": "bc4cc267ca9d1cb6940c910db8af4dbb28ba35a700a09e19acd617f8828a8310",
+    "runs/lulu-v3.3-20261019/sources/rest-keyframes.png": "03a193c1b63a3d5cb9aec249a53cc1d99ec6feebfa949ea2aeec7a9a4a739bc8",
+    "runs/lulu-v3.3-20261019/sources/rest-generation-notes.md": "0df0e0772a5369dc6aeb607cd57e66a1b6acd8c5454e2a56bd548e6b3f75bb4d",
+    "runs/lulu-v3.3-20261019/sources/touch-keyframes.png": "7a941f4fb5095da32fe5074c9a56877fea5d19c444e7def647bd3033c865ca92",
+    "runs/lulu-v3.3-20261019/sources/touch-generation-notes.md": "626cb7c6d933586d6ad51fc351af6970afd72e8e71bd54601a7277dd8f3792de",
+    "runs/lulu-v3.3-20261019/sources/orange-steady-keyframes.png": "a4851205bd88ec76a64d8a1a645a8b99e7b9279f774033b601814e66d84773a8",
+    "runs/lulu-v3.3-20261019/sources/orange-steady-left.png": "a83fbdf67bdb7ee6b71d2f8f3ecc17f4839270686792d904f39ca9ce305613b7",
+    "runs/lulu-v3.3-20261019/sources/orange-steady-generation-notes.md": "ed8f29f1056471f5e9eddd709fdad12833c2648c94ccda72f0def418c9654a88",
+    "runs/lulu-v3.3-20261019/sources/nest-details.png": "03df6c74579970802d4ac49cd652b27a6ff8370d0574c72bcc37256cb1b0c323",
+    "runs/lulu-v3.3-20261019/sources/nest-details-generation-notes.md": "d599d5f1a0be1256790be6f3eae7996f58e80259e7ddb89ee92f67e0e3741ed6",
+    "runs/lulu-v3.3-20261019/sources/cushion-colors.png": "cf506c3fed0592e57b560d55ff55f08711621485a8888f387ef59cc3f10399ac",
+    "runs/lulu-v3.3-20261019/sources/cushion-generation-notes.md": "f21c1096a4c19eea64f26c0556e0a8199ccbfcf2f0d2ce4adce7b16469561677"
+  },
+  "reports": {
+    "runs/lulu-v3.3-20261019/dance-candidate/validation.json": "2a8dd5f3fe45f6e09873ae4ae0571fca773d4b83c7eb5becc5865d28d25de5dd",
+    "runs/lulu-v3.3-20261019/dance-direction-candidate/validation.json": "e6f58d2495fff713b971935f0d50cc4f902ee99b45e486869e1c5a7c54154df8",
+    "runs/lulu-v3.3-20261019/rest-candidate/validation.json": "71fb187026cd23b8535034476b42c97cf2951aa8eddebe249feb4b9c31168b17",
+    "runs/lulu-v3.3-20261019/touch-candidate/validation.json": "75e2acb115e3a4756dc8d247ede934088c0c0d43b3a36e026fe54f2ebdf71015",
+    "runs/lulu-v3.3-20261019/steady-candidate/validation.json": "eb51a5f8ed8aea79bd37954a9b8fdd567858dc2237582d265bfdb219ddbaedb3",
+    "runs/lulu-v3.3-20261019/nest-details-candidate/validation.json": "ca405b9def661685c0845cf031bdc8f5b5c42a69780c783f3487c564e42e97eb"
+  },
+  "clips": {
+    "dance-ready": {
+      "frames": 24,
+      "sha256": "c50d6486d1d48ff38c97ec2404b471e9c7f280177b6e42bd82b96b69f4f67340",
+      "candidate": "dance-candidate",
+      "file": "assets/lulu/clips/dance-ready.webp"
+    },
+    "dance-step-left": {
+      "frames": 18,
+      "sha256": "b9d4f2a1e4242d5fba8b17abc8ee3232055dbea055d6e229a6ce5cf9942ae7a6",
+      "candidate": "dance-candidate",
+      "file": "assets/lulu/clips/dance-step-left.webp"
+    },
+    "dance-step-right": {
+      "frames": 18,
+      "sha256": "4e29871fbc853e2d0af0687ad3e6170cd559ac2baa4d3399a312626860c7908f",
+      "candidate": "dance-candidate",
+      "file": "assets/lulu/clips/dance-step-right.webp"
+    },
+    "dance-sway-left": {
+      "frames": 24,
+      "sha256": "0e477bcd50c5ed3891f71e59cf3c88cb915d03568035a55ce6350c32a935add3",
+      "candidate": "dance-candidate",
+      "file": "assets/lulu/clips/dance-sway-left.webp"
+    },
+    "dance-sway-right": {
+      "frames": 24,
+      "sha256": "9fa8a514d6971dac2b30ed5d537d8f6471c29226cc8c3893ed4cdeda588af879",
+      "candidate": "dance-candidate",
+      "file": "assets/lulu/clips/dance-sway-right.webp"
+    },
+    "dance-hop": {
+      "frames": 42,
+      "sha256": "82876152ca8b4d122e8784339fb3653f7f6c58327ff2f7ceaf52971c87924395",
+      "candidate": "dance-candidate",
+      "file": "assets/lulu/clips/dance-hop.webp"
+    },
+    "dance-cheer": {
+      "frames": 24,
+      "sha256": "c451d41cb74ac0cb1050e8bb2d5127c41ee3d991944268fd82167b101c5971e1",
+      "candidate": "dance-candidate",
+      "file": "assets/lulu/clips/dance-cheer.webp"
+    },
+    "dance-cheer-short": {
+      "frames": 18,
+      "sha256": "9e7f364552d105a560cc850d94da0a270c7321e64971ed9433845f2ad42ac487",
+      "candidate": "dance-candidate",
+      "file": "assets/lulu/clips/dance-cheer-short.webp"
+    },
+    "dance-outro": {
+      "frames": 24,
+      "sha256": "1fbc38b82e3efb6d1a9b716207fe822747c01ab111b49974db9a4c8493120ac6",
+      "candidate": "dance-candidate",
+      "file": "assets/lulu/clips/dance-outro.webp"
+    },
+    "dance-sway-left-short": {
+      "frames": 18,
+      "sha256": "88f7e2e738902cfcbf2c46f735b8924ee6b2e2dff8d721c2716d83ec53c4eb44",
+      "candidate": "dance-direction-candidate",
+      "file": "assets/lulu/clips/dance-sway-left-short.webp"
+    },
+    "dance-sway-right-short": {
+      "frames": 18,
+      "sha256": "ad180077337ce0db51d8afb08376e8ff5cfee27f95b073458412270ebf988c4b",
+      "candidate": "dance-direction-candidate",
+      "file": "assets/lulu/clips/dance-sway-right-short.webp"
+    },
+    "rest-stretch": {
+      "frames": 90,
+      "sha256": "cefab3e48997d788a38d90cba54470236305a3f6dc56532072aa202bc5b5303e",
+      "candidate": "rest-candidate",
+      "file": "assets/lulu/clips/rest-stretch.webp"
+    },
+    "rest-look": {
+      "frames": 36,
+      "sha256": "2241b8eebd73fb3b7935d7d830cc593f569e3646580cc427798aa8f205fba441",
+      "candidate": "rest-candidate",
+      "file": "assets/lulu/clips/rest-look.webp"
+    },
+    "rest-cup-enter": {
+      "frames": 36,
+      "sha256": "a0ed5352294650dc5f4f014cd3a36e62a49a6e4b33ccf448462eacae8498461b",
+      "candidate": "rest-candidate",
+      "file": "assets/lulu/clips/rest-cup-enter.webp"
+    },
+    "rest-cup-hold": {
+      "frames": 24,
+      "sha256": "27d10fcde577798746cdd6cd5d749dec217cf64f84585c1bd06a9f52272dff82",
+      "candidate": "rest-candidate",
+      "file": "assets/lulu/clips/rest-cup-hold.webp"
+    },
+    "rest-cup-close": {
+      "frames": 27,
+      "sha256": "51872954dad600b8ab6bbc2efcc7acf8314379a2872ef003606ff7e342f990da",
+      "candidate": "rest-candidate",
+      "file": "assets/lulu/clips/rest-cup-close.webp"
+    },
+    "touch-relax-enter": {
+      "frames": 36,
+      "sha256": "3fa666ca98424df0a8358a52edee42e0883735b2d7aa8b1ca7d3df9435524aa9",
+      "candidate": "touch-candidate",
+      "file": "assets/lulu/clips/touch-relax-enter.webp"
+    },
+    "touch-relax-hold": {
+      "frames": 24,
+      "sha256": "4f93a99ea28dade6198b809873dc7c100f4aa5732677056d72f3ecc00268ea44",
+      "candidate": "touch-candidate",
+      "file": "assets/lulu/clips/touch-relax-hold.webp"
+    },
+    "touch-relax-exit": {
+      "frames": 24,
+      "sha256": "9b711b342d2498622353ad8142639dfb940160a81bab839fce81129e39be9c53",
+      "candidate": "touch-candidate",
+      "file": "assets/lulu/clips/touch-relax-exit.webp"
+    },
+    "touch-nuzzle": {
+      "frames": 36,
+      "sha256": "f61f82b8505cfd32e8b0b840803c0be37f128f91881799c4dd9e8c3f144e23eb",
+      "candidate": "touch-candidate",
+      "file": "assets/lulu/clips/touch-nuzzle.webp"
+    },
+    "touch-boop": {
+      "frames": 36,
+      "sha256": "00b2a6f80a0806f1d66d6268398826bafec3c0cfdbacbef06be737c2b2adf636",
+      "candidate": "touch-candidate",
+      "file": "assets/lulu/clips/touch-boop.webp"
+    },
+    "ground-right-steady": {
+      "frames": 48,
+      "sha256": "f42dbdf4f355f072f405362b24d737a208d8a9171218979cdf6e4119a13aa6a0",
+      "candidate": "steady-candidate",
+      "file": "assets/lulu/clips/ground-right-steady.webp"
+    },
+    "ground-left-steady": {
+      "frames": 48,
+      "sha256": "25c0657da611c7222837c411e080f6769852f6ee7ec796a5881cf820f9665b1e",
+      "candidate": "steady-candidate",
+      "file": "assets/lulu/clips/ground-left-steady.webp"
+    },
+    "nest-settle": {
+      "frames": 90,
+      "sha256": "2d192c66e1fefe3aef0fa650d78c2bf124b9928e9db6e959b309ef3627b7261e",
+      "candidate": "nest-details-candidate",
+      "file": "assets/lulu/clips/nest-settle.webp"
+    },
+    "nest-doze": {
+      "frames": 54,
+      "sha256": "09b58efbc8e940f95ee3d26738d50e4668b428affcc0585e6321bf3da7ede6a4",
+      "candidate": "nest-details-candidate",
+      "file": "assets/lulu/clips/nest-doze.webp"
+    }
+  },
+  "cushions": {
+    "blue": {
+      "file": "assets/lulu/nest/cushion-blue.png",
+      "sha256": "ea064bae5f24897c398fb9349d57efcae148396fd4a4988016048bed3811f56c"
+    },
+    "pink": {
+      "file": "assets/lulu/nest/cushion-pink.png",
+      "sha256": "31a1ff95616eca3d57b713306c7a59f660a67bb3de28228e28232cb265025cfe"
+    }
+  },
+  "review_boundary": "Candidate images and production-clock replays checked; native release QA pending."
+}

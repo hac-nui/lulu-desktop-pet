@@ -1,0 +1,92 @@
+{
+  "date": "2026-10-16",
+  "mode": "built-in image_gen",
+  "reference": "assets/lulu/idle/frame_001.png",
+  "common_prompt": "Use case: identity-preserve. Asset: production animation strip for an existing small Windows desktop pet. Edit the supplied Lulu reference into a single horizontal strip of exactly NUMBER whole-body poses, ordered left to right. Preserve EXACTLY this character: round golden-yellow capybara, broad orange muzzle, small mandarin with green leaf permanently attached on crown, tiny ears, large original black eyes, orange shorts, pale green crossbody strap and pufferfish pouch on viewer-left. Same soft 3D toy material, warm light, proportions and camera distance as reference; plain transparent alpha background, no cast shadow, no black outlines, no text, no labels, no grid, no scenery or loose effects. Each whole character fully visible, evenly spaced with at least 24 pixels transparent separation; both feet on a shared horizontal baseline, identical body height; 20px safe margins. Keep pouch on the same viewer-left side in every frame. No human hands or extra characters. The poses should be subtly connected keyframes of ONE coherent action. ",
+  "jobs": [
+    {
+      "name": "petting",
+      "n": 6,
+      "detail": "Six sequential affectionate head-petting poses. 1 neutral gently curious with open eyes; 2 eyelids half close, ears relax; 3 blissful closed eyes and tiny smile; 4 closed eyes, head leans slightly toward viewer-right as if nuzzling an invisible hand, torso and feet stay anchored; 5 contented smile, head eases toward center; 6 relaxed half-open blink back to calm. No hearts, no sparkles, no hand in picture. Preserve facial construction and round nose."
+    },
+    {
+      "name": "feeding",
+      "n": 8,
+      "detail": "Eight sequential feeding poses. 1 looks down at own pouch and opens it with attached hands; 2 reaches into pouch; 3 lifts a small peeled mandarin segment from pouch, crown mandarin STAYS in place; 4 brings the segment to mouth; 5 mouth closed chewing, hand at mouth; 6 chewing cheeks with eyes blissfully closed; 7 wipes mouth with attached paw; 8 satisfied smile, pats belly, empty paws. Keep the fruit segment physically touching hand or mouth, never floating. Keep original pouch and strap intact."
+    },
+    {
+      "name": "gaze",
+      "n": 8,
+      "detail": "Eight gaze keyposes with torso, feet, pouch and crown at almost identical positions. Only the face, eyes, neck/head tilt change naturally. Exact LEFT-TO-RIGHT ORDER: 1 look UP at twelve o'clock, snout tilts UP; 2 look upper screen-right; 3 look screen-right with nose clearly displaced toward RIGHT; 4 look lower screen-right; 5 look DOWN with snout tipped down; 6 look lower screen-left; 7 look screen-left with nose clearly displaced LEFT; 8 look upper screen-left. The body remains facing front in all eight. Pupils, eyelids and snout jointly indicate gaze, do not just rotate the entire character. All eight head directions unmistakable. Keep mouth calm and original eye design."
+    },
+    {
+      "name": "sleep",
+      "n": 8,
+      "detail": "Eight sequential sleepy keyframes. 1 sleepy half-lidded eyes, paw beginning to cover mouth; 2 yawning widely with attached paw covering lower mouth; 3 eyes close and head gently lowers; 4 fully asleep standing relaxed, eyes shut, head slightly bowed, paws holding pouch; 5 same asleep pose with a tiny breathing swell, feet unchanged; 6 same asleep pose head slightly lower, feet unchanged; 7 waking with one eye half open, confused adorable glance; 8 stretching with both paws slightly out, eyes open and small warm smile. Head mandarin always present. No Z letters, bubbles, pillows, bed, sleep hats, tears or loose effects."
+    },
+    {
+      "name": "highfive",
+      "n": 6,
+      "detail": "Six sequential invitation-to-high-five keyframes. 1 begins raising own viewer-RIGHT arm; 2 own viewer-RIGHT arm bent with palm held forward at cheek height, clear friendly high-five invitation; 3 same palm forward and inviting, original face smiling; 4 own palm leans slightly forward for contact with invisible cursor, delighted face; 5 little delighted body bounce, feet remain at baseline and palm lowering; 6 arm relaxed at side, smiling contentedly. Only one character, no human hand, no hand-shaped cursor, no contact symbol. Hand/palm at viewer-right about 70 percent character width, remains below the crown."
+    },
+    {
+      "name": "adjust_hat",
+      "n": 6,
+      "detail": "Six sequential gently adjusting the crown mandarin poses. 1 glances up toward the little mandarin; 2 lifts both attached short paws toward the sides of the crown fruit; 3 both paws gently cup and straighten the SAME small fruit still on the crown; 4 happily holds it straight with eyes closed; 5 lowers paws, looks up checking the fruit; 6 paws at sides, calmly proud smile. Do not remove, enlarge, duplicate or replace the crown mandarin. Fruit and hands always touch the body."
+    },
+    {
+      "name": "protect_hat",
+      "n": 6,
+      "detail": "Six sequential adorable response to being repeatedly poked on the head. 1 surprised eyes and both short paws rising; 2 both paws protectively hold the little crown mandarin, tiny pout; 3 holds crown fruit, cheeks puffed and eyes squint playfully, no violence; 4 same protecting hands but a sideways shy peek toward viewer-right; 5 paws lower, face softens into a bashful smile; 6 relaxed paws, curious sideways glance. The crown mandarin stays attached and recognizable. No tears, anger symbols, sparks or human hands."
+    },
+    {
+      "name": "full",
+      "n": 6,
+      "detail": "Six sequential 'already full, no more snacks' poses. 1 both own paws gently cover the pufferfish pouch; 2 keeps pouch covered and head turns slightly screen-left, small closed-mouth smile; 3 keeps pouch covered and head turns slightly screen-right, adorable polite head shake; 4 one paw rubs full belly, one holds pouch shut; 5 satisfied closed eyes and tiny smile; 6 relaxed with one paw on pouch and warm smile. Never remove the mandarin hat or produce any food in this strip. Keep pouch on viewer-left."
+    },
+    {
+      "name": "attention",
+      "n": 4,
+      "detail": "Four attention eye keyposes in a horizontal strip. Every pose has the EXACT SAME front-facing neutral head angle, snout, body and foot positions as the reference. ONLY THE GAZE SHIFTS SUBTLY. Left-to-right: 1 eyes looking UP, 2 eyes looking to screen-RIGHT, 3 eyes looking DOWN, 4 eyes looking screen-LEFT. Keep original eyeball surfaces, black pupils, small white highlights and eyelids integrated in the head. Do not add replacement eyeballs, googly eyes or giant white sclera. Make small physically credible gaze shifts on the existing eyes. Do not turn the head or torso at all. Calm tiny curious mouth. This is a subtle eyes-first attention strip used BEFORE the head follows."
+    }
+  ],
+  "normalization": {
+    "tool": "tools/process_lively_art.py",
+    "cell": [
+      192,
+      208
+    ],
+    "scale": "shared per strip",
+    "baseline": "registered to existing idle feet",
+    "detached_effects": "largest connected alpha component",
+    "highfive_source_frames": [
+      5,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "highfive_palm": "viewer-left"
+  },
+  "cloud_updated": false,
+  "accepted_sources": {
+    "petting": "exec-94a9b686-75b0-498b-8bfc-20df3c2d6c03.png",
+    "feeding": "exec-c7258498-6277-4c27-9e3e-d06a50bfde70.png",
+    "gaze": "exec-2647c616-7a57-4cf2-9dc0-60150a1254bc.png",
+    "sleep": "exec-e6b69482-c52c-496a-9809-044f286d381e.png",
+    "highfive": "exec-458b2b6d-13d6-47c5-b8f3-6dea722edb2a.png",
+    "adjust_hat": "exec-4d572c4b-919a-4793-84a2-1ff22ab8c05b.png",
+    "protect_hat": "exec-5e1428f3-cd7f-49ac-891d-4524719c18d8.png",
+    "full": "exec-f674e8fb-bcea-4240-9cbf-4e88ae9b4891.png",
+    "attention": "exec-614f37c3-e634-4182-924c-0014da943076.png"
+  },
+  "repair_prompts": {
+    "full": "Exactly SIX sequential 'already full, politely refuses more snacks' poses. The body ALWAYS faces front and both attached paws stay covering the pufferfish pouch on VIEWER-LEFT in poses 1 through 4. LEFT-TO-RIGHT ORDER: 1 face centered neutral; 2 head and snout unmistakably turned toward the LEFT EDGE OF THE IMAGE, pupils looking LEFT; 3 head and snout unmistakably turned toward the RIGHT EDGE OF THE IMAGE, pupils looking RIGHT; 4 face centered again, one tiny closed-mouth smile; 5 one paw pats belly, eyes satisfied; 6 both paws relax on pouch, sweet smile. This must visibly shake head LEFT then RIGHT then CENTER, not two right-looking poses. Body, shorts, crown fruit, strap and pouch never flip or move sides. No motion marks, arcs, doodles or extra food. Keep entire character at identical scale and feet fixed on shared baseline.",
+    "highfive": "Six coherent high-five keyframes, ALWAYS USE ONLY THE CHARACTER'S VIEWER-RIGHT PAW, NEVER SWITCH PAWS. Keep viewer-left arm hanging by the pouch in ALL SIX poses. 1 right arm starting to lift; 2 right palm facing camera, right side of cheek, inviting high five; 3 hold that exact SAME right palm in exact SAME location and smile; 4 SAME right palm pushed slightly forward on RIGHT side of cheek, face delighted, no left hand raised; 5 same RIGHT arm slowly lowering, face delighted; 6 both arms down, sweet smile. No pose may raise the viewer-left hand. Feet fixed on one baseline, all cameras front, identical body scale. Six separate complete characters on one horizontal strip, transparent background."
+  },
+  "revision_notes": {
+    "full": "Accepted regenerated left/right/center head shake; crown fruit and pouch remain attached.",
+    "highfive": "Generator used the viewer-left palm in frames 1-5. Reused its own neutral ending as initial frame; final six poses use viewer-left palm consistently."
+  }
+}

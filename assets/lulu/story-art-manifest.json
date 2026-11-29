@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "generation": "built-in ImageGen",
+  "interpolation": "local RIFE v4.6",
+  "sources": {
+    "runs/lulu-v3.6-20261024/sources/cup-generation-notes.md": "063f5eaa0622bf82170d63404c281b07b54e2ce1ead7d4a5f4f91f7acc6732c0",
+    "runs/lulu-v3.6-20261024/sources/cup-story-keyframes.png": "7ee15301c7a5ae871c6cb92618d64cf8bdce4ea00ddea7b7830cad826ba6d47b"
+  },
+  "reports": {
+    "runs/lulu-v3.6-20261024/cup-candidate/validation.json": "c06145852e844a2f21c947f56cbf95fca7b83aa5b335389340013629c76b950b"
+  },
+  "clips": {
+    "story-cup-steady": {
+      "file": "assets/lulu/clips/story-cup-steady.webp",
+      "frames": 72,
+      "sha256": "cd55cd52d7f115fed7e5fe4e21bd0328b640a001b093f8e573cbe99b0b055d49"
+    }
+  },
+  "review": "All 72 face frames and the full contact sheet inspected; exact cup anchors verified. Runtime replay is separate."
+}

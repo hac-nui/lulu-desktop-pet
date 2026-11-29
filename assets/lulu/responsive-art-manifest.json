@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "date": "2026-10-19",
+  "status": "source-integrated-not-released",
+  "generation": "Built-in ImageGen with this project's canonical idle and feeding identity references; no external pet artwork or paid API.",
+  "prompts": "runs/lulu-responsive-2026-10-19/sources/generation-notes.md",
+  "interpolation": "Existing offline RIFE v4.6, head registration and alpha reconstruction; 192x208 RGBA, 30 fps, no whole-body cross-fade.",
+  "keyframes": [
+    {
+      "file": "feeding-keyframes.png",
+      "sha256": "4652df99a135ac87451c1642e4ebb133011d2ae72af6d4127c2428293ad86bf4"
+    },
+    {
+      "file": "chewing-keyframes.png",
+      "sha256": "350bf54d43827fcc2d3b20477724f9dbdcc9c079b610b0138438420713e375a6"
+    },
+    {
+      "file": "sleep-wake-keyframes.png",
+      "sha256": "304bac5bf8ae46e8ec534885577da532bc9117fe633f381bcda55235c54f6a9d"
+    },
+    {
+      "file": "highfive-keyframes.png",
+      "sha256": "aabd5e45ce38f23a1480db2583db4d4119d6689ed3f732ce75f2512053e314e2"
+    },
+    {
+      "file": "balance-keyframes.png",
+      "sha256": "681b4bee28e6a32fa97cebe1939537571dcdaeb94d70107ad8193983ea76510e"
+    },
+    {
+      "file": "nest-keyframes.png",
+      "sha256": "9b152cdc9e15078a229a006a372ced421405ebda29c80c617c5b87ebc9058b6f"
+    }
+  ],
+  "clips": {
+    "feed-open": {
+      "frames": 48,
+      "sha256": "8d2d60f0bb1bfd291e4da05bb8f53c9977bb651ea08bd159be206c9effb9b021"
+    },
+    "feed-eat": {
+      "frames": 72,
+      "sha256": "0b9a931091c3a303282fca8bd19168a9d1cc10465bc8d93834d424a9614261e9"
+    },
+    "feed-close": {
+      "frames": 42,
+      "sha256": "91b62399107dac09f819c6c56e63f987415bde05f140460fe0baf00463c8ccf5"
+    },
+    "sleep-enter": {
+      "frames": 45,
+      "sha256": "4a54aa2ee7455ec10bf81013f2904a1d94ee07b7087c25235bc7711317d5b480",
+      "revision": "motion.1: registered local sleep and nest poses, planted y=187; two-stage wake"
+    },
+    "sleep-loop": {
+      "frames": 96,
+      "sha256": "103cf8e5f6ab520842ec3b9de4846127470084eefce9f68fc32c51fe7c734dd5",
+      "revision": "motion.1: registered local sleep and nest poses, planted y=187; two-stage wake"
+    },
+    "wake": {
+      "frames": 48,
+      "sha256": "bf239286f371d4fac343192674f2da883bd4301b8f365b27a881faebb43c9ee6",
+      "revision": "motion.1: registered local sleep and nest poses, planted y=187; two-stage wake"
+    },
+    "highfive-enter": {
+      "frames": 24,
+      "sha256": "2994738674c7b050d9bbb3dca02f79c3e366708caced9556c42be604000a86b0"
+    },
+    "highfive-loop": {
+      "frames": 24,
+      "sha256": "0fd698261f97419649a64a1750be9110708ac52f9d6189366ef7636128a9c633"
+    },
+    "highfive-look": {
+      "frames": 21,
+      "sha256": "d7df8ab335eca8a90af0febe37fbc8740df4f3c4c2c2de7907051368173acca2"
+    },
+    "highfive-close": {
+      "frames": 18,
+      "sha256": "7ee0121669c78bc37de0ff44b928dab40016b35b685146d523b5845cd502e7e4"
+    },
+    "contact": {
+      "frames": 33,
+      "sha256": "e2f44898806ac78b37f3dd5c7ae625b78e8433446990a92cba3a238c4f456215"
+    },
+    "balance": {
+      "frames": 90,
+      "sha256": "092a47e8c85c25ef9f98047ea8b9293fa7108aeac98c579ed7957f5be114a9ee"
+    },
+    "nest-enter": {
+      "frames": 24,
+      "sha256": "57cb8a18674852c9801d03d3c922dfb14cbff5343f1df26b7a7b4dc88ca607cb"
+    },
+    "nest-loop": {
+      "frames": 24,
+      "sha256": "f47a9489457f8c0bf6ede1b038d538ce9e8c7bc08f3241130a26a83841a52ea4"
+    },
+    "nest-wake": {
+      "frames": 48,
+      "sha256": "66d23c79f99118e873e2083aed3a8d0024b4c5bbb3a5f481d15654bcc2561589"
+    }
+  },
+  "social_visual_review": {
+    "prompts": "runs/lulu-responsive-2026-10-19/sources/social-generation-notes.md",
+    "directories": [
+      "runs/lulu-responsive-2026-10-19/sleep-candidate-r3",
+      "runs/lulu-responsive-2026-10-19/highfive-candidate-r2"
+    ],
+    "reviewed": "Dense contact, all sleep-enter/wake/highfive-enter/highfive-look/highfive-close/contact face crops, and all ten flagged highfive frames inspected. One pair of eyes/eyelids and one mouth; pouch remains viewer-left, raised palm matches existing left-side hit region.",
+    "rejected": "First highfive generation raised wrong hand; retained as rejected. First two wake candidates retain blue/purple matte spill at stretching hands; not installed.",
+    "processing": "Opt-in conservative blue-screen despill after interpolation, preserves alpha, eye-iris area, whites and pinks; unit-tested. Final atlas hashes listed above. Black/dark desktop edge and frozen/native input validation remain separate gates."
+  },
+  "nest_visual_review": {
+    "directory": "runs/lulu-responsive-2026-10-19/nest-candidate",
+    "prompts": "runs/lulu-responsive-2026-10-19/sources/nest-generation-notes.md",
+    "cushion_source_sha256": "0b52e69bb3bd54ec29bda4f2275851efd9c8753faba92cd70e889850d96c496e",
+    "cushion_runtime_sha256": "61decec234957ae47c1ef6904babe4bf62b7385a736f5948677529ca5c9d18af",
+    "reviewed": [
+      "dense-contact.png",
+      "nest-enter-all-faces.png",
+      "nest-wake-all-faces.png",
+      "face-warnings.png"
+    ],
+    "verdict": "Sit/stand and all moving face crops inspected, two wake detector flags show one open eye plus one eyelid, not duplicate eyes. One orange and viewer-left pouch preserved; hold uses the seated pose with procedural breathing. Native click-through and screen stacking require separate validation."
+  },
+  "balance_visual_review": {
+    "directory": "runs/lulu-responsive-2026-10-19/balance-candidate",
+    "prompts": "runs/lulu-responsive-2026-10-19/sources/orange-generation-notes.md",
+    "reviewed": [
+      "dense-contact.png",
+      "face-warnings.png",
+      "balance-all-faces.png"
+    ],
+    "verdict": "All 90 face crops and 15 detector flags visually inspected: one pair of eyes and one mouth, exactly one head orange, viewer-left fish pouch preserved. Exact atlas hash is listed above; player/native/release validation remains separate."
+  },
+  "visual_review": {
+    "directory": "runs/lulu-responsive-2026-10-19/feeding-candidate-r2",
+    "reviewed": [
+      "dense-contact.png",
+      "feed-open-all-faces.png",
+      "feed-eat-all-faces.png",
+      "feed-close-all-faces.png"
+    ],
+    "verdict": "All 162 face crops visually inspected: one pair of eyes and one mouth, hand lowers after eating, visible chewing then wiping. Original constant-key chewing candidate rejected. Eleven feed-open dark-component flags are highlight/nearby-pouch segmentation, not duplicated capybara faces; review bound to these exact atlas hashes.",
+    "remaining": "Production rendering preview, native input and release validation are separate gates; this does not assert a finished release."
+  }
+}

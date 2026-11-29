@@ -1,0 +1,137 @@
+{
+  "registration": {
+    "feet": {
+      "boxes": [
+        [
+          37,
+          165,
+          317,
+          605
+        ],
+        [
+          353,
+          152,
+          704,
+          605
+        ],
+        [
+          740,
+          154,
+          1076,
+          606
+        ],
+        [
+          1097,
+          187,
+          1413,
+          605
+        ],
+        [
+          1440,
+          93,
+          1809,
+          552
+        ],
+        [
+          1803,
+          170,
+          2151,
+          606
+        ]
+      ],
+      "scale": 0.3795454545454545,
+      "source_baseline": 605.5,
+      "anchor": "pants"
+    },
+    "upper": {
+      "boxes": [
+        [
+          51,
+          32,
+          459,
+          672
+        ],
+        [
+          633,
+          43,
+          1052,
+          672
+        ],
+        [
+          1183,
+          32,
+          1559,
+          672
+        ],
+        [
+          1724,
+          57,
+          2101,
+          672
+        ]
+      ],
+      "scale": 0.2609375,
+      "source_baseline": 672.0,
+      "anchor": "pants"
+    },
+    "left": {
+      "boxes": [
+        [
+          230,
+          106,
+          910,
+          1192
+        ]
+      ],
+      "scale": 0.15377532228360957,
+      "source_baseline": 1192.0,
+      "anchor": "pants"
+    }
+  },
+  "sources": {
+    "dance-feet.png": "cd87b978b5ad7c208aaca59f04e800068bd8e36c692711e310268558e9c44874",
+    "dance-upper.png": "9236e4e8b694c4cca60f5a63d987931a1476316fabc4fabfe70d2cb89680ae7e",
+    "dance-left.png": "5df9b500b560478f7e5e6dfc7976db1eac82514363a26ba95517d99e358c1f2e"
+  },
+  "hop_clearance": 12,
+  "errors": [],
+  "clips": {
+    "dance-ready": {
+      "frames": 24,
+      "sha256": "c50d6486d1d48ff38c97ec2404b471e9c7f280177b6e42bd82b96b69f4f67340"
+    },
+    "dance-step-left": {
+      "frames": 18,
+      "sha256": "b9d4f2a1e4242d5fba8b17abc8ee3232055dbea055d6e229a6ce5cf9942ae7a6"
+    },
+    "dance-step-right": {
+      "frames": 18,
+      "sha256": "4e29871fbc853e2d0af0687ad3e6170cd559ac2baa4d3399a312626860c7908f"
+    },
+    "dance-sway-left": {
+      "frames": 24,
+      "sha256": "0e477bcd50c5ed3891f71e59cf3c88cb915d03568035a55ce6350c32a935add3"
+    },
+    "dance-sway-right": {
+      "frames": 24,
+      "sha256": "9fa8a514d6971dac2b30ed5d537d8f6471c29226cc8c3893ed4cdeda588af879"
+    },
+    "dance-hop": {
+      "frames": 42,
+      "sha256": "82876152ca8b4d122e8784339fb3653f7f6c58327ff2f7ceaf52971c87924395"
+    },
+    "dance-cheer": {
+      "frames": 24,
+      "sha256": "c451d41cb74ac0cb1050e8bb2d5127c41ee3d991944268fd82167b101c5971e1"
+    },
+    "dance-cheer-short": {
+      "frames": 18,
+      "sha256": "9e7f364552d105a560cc850d94da0a270c7321e64971ed9433845f2ad42ac487"
+    },
+    "dance-outro": {
+      "frames": 24,
+      "sha256": "1fbc38b82e3efb6d1a9b716207fe822747c01ab111b49974db9a4c8493120ac6"
+    }
+  },
+  "ok": true
+}

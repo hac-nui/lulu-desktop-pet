@@ -1,0 +1,109 @@
+{
+  "registration": {
+    "feet": {
+      "boxes": [
+        [
+          37,
+          165,
+          317,
+          605
+        ],
+        [
+          353,
+          152,
+          704,
+          605
+        ],
+        [
+          740,
+          154,
+          1076,
+          606
+        ],
+        [
+          1097,
+          187,
+          1413,
+          605
+        ],
+        [
+          1440,
+          93,
+          1809,
+          552
+        ],
+        [
+          1803,
+          170,
+          2151,
+          606
+        ]
+      ],
+      "scale": 0.3795454545454545,
+      "source_baseline": 605.5,
+      "anchor": "pants"
+    },
+    "upper": {
+      "boxes": [
+        [
+          51,
+          32,
+          459,
+          672
+        ],
+        [
+          633,
+          43,
+          1052,
+          672
+        ],
+        [
+          1183,
+          32,
+          1559,
+          672
+        ],
+        [
+          1724,
+          57,
+          2101,
+          672
+        ]
+      ],
+      "scale": 0.2609375,
+      "source_baseline": 672.0,
+      "anchor": "pants"
+    },
+    "left": {
+      "boxes": [
+        [
+          230,
+          106,
+          910,
+          1192
+        ]
+      ],
+      "scale": 0.15377532228360957,
+      "source_baseline": 1192.0,
+      "anchor": "pants"
+    }
+  },
+  "sources": {
+    "dance-feet.png": "cd87b978b5ad7c208aaca59f04e800068bd8e36c692711e310268558e9c44874",
+    "dance-upper.png": "9236e4e8b694c4cca60f5a63d987931a1476316fabc4fabfe70d2cb89680ae7e",
+    "dance-left.png": "5df9b500b560478f7e5e6dfc7976db1eac82514363a26ba95517d99e358c1f2e"
+  },
+  "hop_clearance": 12,
+  "errors": [],
+  "clips": {
+    "dance-sway-left-short": {
+      "frames": 18,
+      "sha256": "88f7e2e738902cfcbf2c46f735b8924ee6b2e2dff8d721c2716d83ec53c4eb44"
+    },
+    "dance-sway-right-short": {
+      "frames": 18,
+      "sha256": "ad180077337ce0db51d8afb08376e8ff5cfee27f95b073458412270ebf988c4b"
+    }
+  },
+  "ok": true
+}

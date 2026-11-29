@@ -1,0 +1,14 @@
+{
+  "clips": {
+    "ground-right-steady": {
+      "frames": 48,
+      "sha256": "f42dbdf4f355f072f405362b24d737a208d8a9171218979cdf6e4119a13aa6a0"
+    },
+    "ground-left-steady": {
+      "frames": 48,
+      "sha256": "25c0657da611c7222837c411e080f6769852f6ee7ec796a5881cf820f9665b1e"
+    }
+  },
+  "errors": [],
+  "ok": true
+}

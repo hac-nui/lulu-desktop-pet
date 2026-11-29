@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "generation": "built-in ImageGen",
+  "interpolation": "local RIFE v4.6",
+  "sources": {
+    "runs/lulu-v3.4-20261023/sources/drink-generation-notes.md": "cbb1404e49ad5c2226ef08a0f216bbd71587a3acea0a4c98468f82b52c8b70a9",
+    "runs/lulu-v3.4-20261023/sources/drink-keyframes.png": "48b0087ccc3880a905776cd0c8b8ac695c478bcd11cfa514f8aa8d2a2cb4c91b"
+  },
+  "reports": {
+    "runs/lulu-v3.4-20261023/drink-candidate/validation.json": "8271243b1b545c55f862c1af857631834f90dcd1901a48826f36bfaeb68f4286"
+  },
+  "clips": {
+    "drink-thanks": {
+      "frames": 42,
+      "sha256": "13a1cfdb4700c320cf4a2bc360d53f8e71cbaa7d6625565838f70225eb0aa573",
+      "cup_join_exact": true,
+      "file": "assets/lulu/clips/drink-thanks.webp"
+    },
+    "drink-sip": {
+      "frames": 90,
+      "sha256": "3a032cf663cedfa05e43f05e171270a03cc27d736ae32076f63a20011e1fae50",
+      "cup_join_exact": true,
+      "file": "assets/lulu/clips/drink-sip.webp"
+    }
+  },
+  "review": "132 face frames and both full-body contact rows reviewed; exact cup joins checked. Runtime replay separately required."
+}

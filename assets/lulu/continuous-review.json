@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "review": "Final visual review of every flagged frame, full dense-contact and the negative land comparison.",
+  "gallery": "runs/lulu-v3-2026-10-17/qa-final/face-warnings-final.png",
+  "approvals": [
+    {
+      "clip": "pet-exit",
+      "frame": 7,
+      "rgba_sha256": "11e9d40d88fc54ec9572ee59110510709d760a150ab5765216f23782ada0c367",
+      "verdict": "Inspected 3x crop shows one pair of capybara eyes and one mouth; the extra components are not a duplicated face."
+    },
+    {
+      "clip": "pet-exit",
+      "frame": 18,
+      "rgba_sha256": "10cc8dcebd6243152decf6ef79d215435466d5234776d1feddae329610d19c96",
+      "verdict": "Inspected 3x crop shows one pair of capybara eyes and one mouth; the extra components are not a duplicated face."
+    },
+    {
+      "clip": "pickup",
+      "frame": 11,
+      "rgba_sha256": "29d9d01e151cfc2ac26b031f673d5250f420a41fdd7894e688437b1a03d8d53d",
+      "verdict": "Inspected 3x crop shows one pair of capybara eyes and one mouth; the extra components are not a duplicated face."
+    },
+    {
+      "clip": "pickup",
+      "frame": 12,
+      "rgba_sha256": "fef8ffd043760464ec9362425abea2d6667dd200c271f1d9bb1554ea1e1e1bc4",
+      "verdict": "Inspected 3x crop shows one pair of capybara eyes and one mouth; the extra components are not a duplicated face."
+    },
+    {
+      "clip": "pickup",
+      "frame": 13,
+      "rgba_sha256": "fdc5022578744268d27f6f3fef19df747ad6be4eb5ba9c1c84d56d71d69f503e",
+      "verdict": "Inspected 3x crop shows one pair of capybara eyes and one mouth; the extra components are not a duplicated face."
+    },
+    {
+      "clip": "carry",
+      "frame": 1,
+      "rgba_sha256": "b279c8b6857774078d3e6eeb4c27f28a298705c5aed836fbca28a271a8bd4d97",
+      "verdict": "Inspected 3x crop shows one pair of capybara eyes and one mouth; the extra components are not a duplicated face."
+    },
+    {
+      "clip": "carry",
+      "frame": 2,
+      "rgba_sha256": "f36ca3cad3d036776d12f288a5dcec0ccb664f2e42ea1169e66c5fa32f6ecb6d",
+      "verdict": "Inspected 3x crop shows one pair of capybara eyes and one mouth; the extra components are not a duplicated face."
+    },
+    {
+      "clip": "carry",
+      "frame": 4,
+      "rgba_sha256": "d1c97be1241be7271c957fc2fb5c018cac87fe4f629bc655721d18a13c52adce",
+      "verdict": "Inspected 3x crop shows one pair of capybara eyes and one mouth; the extra components are not a duplicated face."
+    },
+    {
+      "clip": "carry",
+      "frame": 6,
+      "rgba_sha256": "2efa68ffb7a632d1425217cdbdd3aa1731e125349197448a4056b2c79258dbd9",
+      "verdict": "Inspected 3x crop shows one pair of capybara eyes and one mouth; the extra components are not a duplicated face."
+    },
+    {
+      "clip": "carry",
+      "frame": 7,
+      "rgba_sha256": "5d3d8180e0ed62b0c158ef60c3b7c293d3e1150a8dd83349f56ae9a46cd7594a",
+      "verdict": "Inspected 3x crop shows one pair of capybara eyes and one mouth; the extra components are not a duplicated face."
+    },
+    {
+      "clip": "carry",
+      "frame": 10,
+      "rgba_sha256": "35fa74028209880dddbcfcd88d8ac4c281f9cbc3e067fdd00c8b2d257294c88c",
+      "verdict": "Inspected 3x crop shows one pair of capybara eyes and one mouth; the extra components are not a duplicated face."
+    },
+    {
+      "clip": "carry",
+      "frame": 12,
+      "rgba_sha256": "7a5263b746d95e5d8685f26bc5e07f7fcf9c0af8e62f1a687a95ef3d093b21b1",
+      "verdict": "Inspected 3x crop shows one pair of capybara eyes and one mouth; the extra components are not a duplicated face."
+    },
+    {
+      "clip": "carry",
+      "frame": 14,
+      "rgba_sha256": "0ec20d0c71ce9d8a395c7941e9fd983089923fc4ff1161999b3cf51b49bf3e85",
+      "verdict": "Inspected 3x crop shows one pair of capybara eyes and one mouth; the extra components are not a duplicated face."
+    },
+    {
+      "clip": "deliver",
+      "frame": 7,
+      "rgba_sha256": "17204f4bc463395d2530822787c0c19e735395e129f4b0f67571c10d894386ec",
+      "verdict": "Inspected 3x crop shows one pair of capybara eyes and one mouth; the extra components are not a duplicated face."
+    }
+  ]
+}

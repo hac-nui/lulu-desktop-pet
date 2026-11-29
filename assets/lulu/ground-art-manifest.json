@@ -1,0 +1,95 @@
+{
+  "source_sha256": "6b13c7c216323b1953db6f44c92fd8f684e913f3c7161d73ba4c8414958a53af",
+  "registration": {
+    "boxes": [
+      [
+        22,
+        147,
+        299,
+        571
+      ],
+      [
+        341,
+        223,
+        665,
+        571
+      ],
+      [
+        705,
+        235,
+        1044,
+        571
+      ],
+      [
+        1134,
+        147,
+        1404,
+        570
+      ],
+      [
+        1470,
+        228,
+        1787,
+        571
+      ],
+      [
+        1819,
+        231,
+        2153,
+        571
+      ]
+    ],
+    "scale": 0.3938679245283019,
+    "source_baseline": 571.0
+  },
+  "clips": {
+    "ground-right-look": {
+      "frames": 18,
+      "sha256": "2f8fa345a58799d74e47fd4e5d8088e064c91300515ae55310fd4dacb85f9cd0"
+    },
+    "ground-right-reach": {
+      "frames": 24,
+      "sha256": "9c5a1b3bbcd140e7168fb30545c87deef6a66d49eafdfcacfc67dbe1a17a5c6d"
+    },
+    "ground-right-push": {
+      "frames": 12,
+      "sha256": "56c50ae46a7cddb285943b5f9392f2dc891884953fe73bd592efb4e0eb9f03d3"
+    },
+    "ground-right-rise": {
+      "frames": 24,
+      "sha256": "4e0697bc196584fad8daff866f3b63d6d39b79585b6d221cfecddab2476b9f06"
+    },
+    "ground-right-stow": {
+      "frames": 24,
+      "sha256": "c75a209a2f5bb1bb26f7ce9cb6dbce8844ed74b936b95c7b590b318073770e74"
+    },
+    "ground-left-look": {
+      "frames": 18,
+      "sha256": "12a2c679b0e9d58013d2c7569a5d0b01ffb0fd896d91ea3ae71c78d080707f86"
+    },
+    "ground-left-reach": {
+      "frames": 24,
+      "sha256": "bf67d9f159b7516ae85c6d941ea556b36a4b4d20e251f691b72781d87ae85753"
+    },
+    "ground-left-push": {
+      "frames": 12,
+      "sha256": "9b93bc75c855b1001b6c0d54e68a0a308220b09983aaced3c09d344e29bf97b9"
+    },
+    "ground-left-rise": {
+      "frames": 24,
+      "sha256": "7cefb636229df2f782e90fa8c50fb8564726bfadb20b0ae3ea38a6773ffd9007"
+    },
+    "ground-left-stow": {
+      "frames": 24,
+      "sha256": "807b77231d3834fa16c50e324a627d6fdc8f9f6901afb82db0a2d81149216ac3"
+    }
+  },
+  "errors": [],
+  "ok": true,
+  "version": 1,
+  "source": "runs/lulu-v3.2-20261019/sources/push-keyframes.png",
+  "prompt": "runs/lulu-v3.2-20261019/sources/push-generation-notes.md",
+  "generator": "built-in ImageGen",
+  "interpolation": "offline RIFE 20221029 / rife-v4.6",
+  "review": "Normalized keys, full contact sheet, left/right reach/rise face sheets visually inspected; actual contact validated separately in production replay."
+}

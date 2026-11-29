@@ -1,0 +1,48 @@
+{
+  "source_sha256": "48b0087ccc3880a905776cd0c8b8ac695c478bcd11cfa514f8aa8d2a2cb4c91b",
+  "registration": {
+    "boxes": [
+      [
+        97,
+        25,
+        487,
+        685
+      ],
+      [
+        626,
+        24,
+        1015,
+        685
+      ],
+      [
+        1146,
+        23,
+        1544,
+        685
+      ],
+      [
+        1671,
+        22,
+        2063,
+        685
+      ]
+    ],
+    "scale": 0.25303030303030305,
+    "source_baseline": 685.0,
+    "anchor": "pants"
+  },
+  "clips": {
+    "drink-thanks": {
+      "frames": 42,
+      "sha256": "13a1cfdb4700c320cf4a2bc360d53f8e71cbaa7d6625565838f70225eb0aa573",
+      "cup_join_exact": true
+    },
+    "drink-sip": {
+      "frames": 90,
+      "sha256": "3a032cf663cedfa05e43f05e171270a03cc27d736ae32076f63a20011e1fae50",
+      "cup_join_exact": true
+    }
+  },
+  "errors": [],
+  "ok": true
+}

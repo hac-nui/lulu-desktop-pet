@@ -1,0 +1,49 @@
+{
+  "registration": {
+    "boxes": [
+      [
+        336,
+        108,
+        693,
+        630
+      ],
+      [
+        896,
+        109,
+        1253,
+        632
+      ],
+      [
+        1468,
+        127,
+        1822,
+        631
+      ]
+    ],
+    "scale": 0.2681992337164751,
+    "source_baseline": 630.5,
+    "anchor": "feet"
+  },
+  "clips": {
+    "nest-settle": {
+      "frames": 90,
+      "sha256": "2d192c66e1fefe3aef0fa650d78c2bf124b9928e9db6e959b309ef3627b7261e"
+    },
+    "nest-doze": {
+      "frames": 54,
+      "sha256": "09b58efbc8e940f95ee3d26738d50e4668b428affcc0585e6321bf3da7ede6a4"
+    }
+  },
+  "cushions": {
+    "blue": {
+      "file": "cushion-blue.png",
+      "sha256": "ea064bae5f24897c398fb9349d57efcae148396fd4a4988016048bed3811f56c"
+    },
+    "pink": {
+      "file": "cushion-pink.png",
+      "sha256": "31a1ff95616eca3d57b713306c7a59f660a67bb3de28228e28232cb265025cfe"
+    }
+  },
+  "errors": [],
+  "ok": true
+}

@@ -1,0 +1,159 @@
+"""Finish an interrupted gesture from the last frame the user actually saw."""
+from dataclasses import dataclass
+
+IDLE_PAW_CLIPS = {"idle_stretch": "idle-shoulder", "idle_cheek": "idle-cheek"}
+IDLE_PAW_DRAG_EXIT_LIMIT = .17
+
+@dataclass
+class GestureExit:
+    start: float
+    duration: float
+    segments: tuple
+    first_pose: object
+    first_token: tuple
+    endpoint_at: float | None = None
+
+    @property
+    def end(self):
+        return self.start+self.duration
+
+    def frame(self, library, now):
+        t=max(0,(now-self.start)/self.duration)
+        if t==0 and self.first_pose is not None:
+            return self.first_pose,self.first_token
+        total=sum(abs(b-a) for _,a,b in self.segments)
+        pos=min(total,t*total)
+        for name,a,b in self.segments:
+            length=abs(b-a)
+            if pos<=length:
+                i=a+round(pos)*(1 if b>=a else -1)
+                return library.frame(name,i/library.fps),(name,i)
+            pos-=length
+        name,_,b=self.segments[-1]
+        return library.frame(name,b/library.fps),(name,b)
+
+def brush_landing_segments(library, token):
+    name,index=token
+    if name=="pet-enter":
+        # A short stroke releases the partly raised posture directly.
+        return [(name,index,0)]
+    if name=="brush-exit":
+        return [(name,index,library.count(name)-1)]
+    period=library.count(name)-1
+    if period<=0:return []
+    join=min(period,library.specs.get("brush-exit",{}).get("brush_join",8))
+    forward=(join-index)%period
+    if forward <= period/2:
+        path=[(name,index,join)] if index<=join else [(name,index,period),(name,0,join)]
+    else:
+        path=[(name,index,join)] if index>=join else [(name,index,0),(name,period,join)]
+    return path+[("brush-exit",0,library.count("brush-exit")-1)]
+
+def interrupted_brush_segments(library, token):
+    """Take the shorter continuous route back to the matching open-eyed stance."""
+    name,index=token
+    normal=brush_landing_segments(library,token)
+    if name=="pet-enter":
+        return normal
+    cycle="brush" if name=="brush-exit" else name
+    period=library.count(cycle)-1
+    entered=library.count("pet-enter")-1
+    if period<=0 or entered<=0:return normal
+    join=min(period,library.specs.get("brush-exit",{}).get("brush_join",8))
+    at=join if name=="brush-exit" else index
+    # The last/first loop frames and the final entry frame are exact anchors.
+    nearest=0 if at<=period/2 else period
+    back=([(name,index,0)] if name=="brush-exit" else [])+[(cycle,at,nearest),("pet-enter",entered,0)]
+    return min((normal,back),key=lambda path:sum(abs(b-a) for _,a,b in path))
+
+
+def gesture_exit(library, previous, token, upcoming, now, first_pose):
+    if not token or previous==upcoming or upcoming in {"land","brush-exit","recovery-ready"}:
+        return None
+    name,index=token
+    last=library.count(name)-1
+    if last<1:return None
+
+    if name == IDLE_PAW_CLIPS.get(previous):
+        if index == 0:
+            return None
+        # Both the rise and fall share the same grounded arm path.
+        cap = IDLE_PAW_DRAG_EXIT_LIMIT if upcoming == "lift" else .34
+        return GestureExit(now, min(cap, index / library.fps), ((name, index, 0),), first_pose, token)
+    if previous in {"brush","brush-exit"}:
+        if name not in {"pet-enter","pet-loop","brush","brush-exit"}:
+            return None
+        if upcoming=="lift":
+            bank="brush-lift-loop"
+            if name=="pet-enter":bank="brush-lift-entry"
+            elif name=="brush-exit":bank=f"brush-lift-settle-{index//24}"
+            first=(index%24)*6
+            if library.count(bank)>=first+6:
+                return GestureExit(now,5/library.fps,((bank,first,first+5),),first_pose,token)
+        segments=interrupted_brush_segments(library,token)
+    elif previous in {"pet","release","cuddle","work_cuddle"}:
+        if upcoming in {"pet","release","cuddle","work_cuddle","lift"}:
+            return None
+        if name=="touch-relax-enter":
+            segments=[(name,index,0)]
+        elif name=="touch-relax-hold":
+            segments=[("touch-relax-exit",0,library.count("touch-relax-exit")-1)]
+        elif name in {"touch-relax-exit","touch-nuzzle"}:
+            segments=[(name,index,last)]
+        elif name=="cuddle-join":
+            segments=[(name,index,index//4*4),("touch-relax-enter",index//4,0)]
+        else:return None
+    elif previous=="highfive":
+        if upcoming == "contact":return None
+        if name=="highfive-enter":segments=[(name,index,0)]
+        elif name=="highfive-close":segments=[(name,index,last)]
+        elif name in {"highfive-loop","highfive-look"}:
+            anchor = last if name == "highfive-loop" and index > last / 2 else 0
+            segments=[(name,index,anchor),("highfive-close",0,library.count("highfive-close")-1)]
+        else:return None
+    elif previous=="proud_orange" and name=="touch-relax-exit":
+        # A satisfied post-meal smile can be interrupted by choosing the brush.
+        # Reopen the eyes from their actual pose before presenting the new action.
+        segments=[(name,index,last)]
+    elif name == "act-balance":
+        # Before launch, undo the crouch. In flight, lead into the landing.
+        segments = [(name, index, 0 if index <= 34 else last)]
+    elif name in {"balance","friendly-wave","touch-boop"}:
+        end=0 if index<last/2 else last
+        segments=[(name,index,end)]
+    elif name == "nest-wake" and upcoming not in {"lift", "wake"}:
+        segments = [(name, index, last)]
+    elif name == "nest-enter" and previous == "wake" and upcoming not in {"lift", "wake"}:
+        segments = [(name, index, 0)]
+    elif name.startswith("act-") and previous==name[4:]:
+        # Bag search, a mistaken gift and stowing already share raised-paw endpoints.
+        if (previous,upcoming) in {("bag_search","wrong_item"),("wrong_item","stow")}:
+            return None
+        if previous == "belly_guard" and library.count("act-belly_peek"):
+            if upcoming == "belly_peek":
+                return None  # The peek starts at the exact guarded pose.
+            end = 0
+        elif previous=="bag_search":end=0
+        elif previous in {"stow", "belly_peek"}:end=last
+        else:end=0 if index<last/2 else last
+        segments=[(name,index,end)]
+        if previous == "wrong_item":
+            if end == 0 and library.specs[name].get("baked_prop"):
+                # Reversing the reveal has already returned the leaf to the pouch.
+                segments.append(("act-bag_search", library.count("act-bag_search") - 1, 0))
+            else:
+                segments.append(("act-stow", 0, library.count("act-stow") - 1))
+    else:
+        return None
+    segments=tuple((n,a,b) for n,a,b in segments if b>=0 and a!=b)
+    distance=sum(abs(b-a) for _,a,b in segments)
+    if distance == 0 or (distance < 2 and not name.startswith("nest-")):return None
+    # Direct regrips take over the HWND immediately. Voluntary gestures can
+    # spend longer completing a release, while their own authored clock waits.
+    if previous in {"brush","brush-exit"}:
+        # Normal handoffs use every authored exposure. The HWND already follows
+        # a physical drag; allow only a modest acceleration for that direct grip.
+        speed=library.fps*(1.25 if upcoming=="lift" else 1.)
+        return GestureExit(now,distance/speed,segments,first_pose,token)
+    cap = (.18 if previous == "highfive" else .25) if upcoming == "lift" else .55
+    return GestureExit(now,min(cap,max(2/library.fps,distance/48)),segments,first_pose,token)
