@@ -219,6 +219,8 @@ class SpriteAnimator:
         self.raw_dense=False
         self.idle_cache = OrderedDict()
         self.dense_token = None
+        self.live_film_token = None
+        self.last_dense_pose = None
         self.last_sleep_age = 0.0
         self.wake_reverse = None
         self.wake_breath = None
@@ -231,6 +233,7 @@ class SpriteAnimator:
         self.sleep_enter_seconds = 1.5
         self.nest_wake_first = 0
         self.lift_bridge = None
+        self.nest_lift_with_bedding = False
         self.cup_lift = None
         self.carried_pose = None
         self.last_lift_age = 0.0
@@ -289,7 +292,8 @@ class SpriteAnimator:
                     self.lift_pose_ready_at = now
                 return now
             self.dance_exit = None
-        if upcoming.startswith(("ground-", "recovery-")):
+        if (upcoming.startswith("ground-gift-")
+                or upcoming.startswith(("ground-", "recovery-")) and not self.exit_segments):
             # Some game phases already own a live prop and advance with its physics.
             self.exit_segments = []
             self.exit_endpoint_at = None
@@ -333,6 +337,12 @@ class SpriteAnimator:
             self.last_action="none"
             return now
         if not self.exit_segments:
+            if upcoming == "none" and not going_to_nest and self.happy_return is not None:
+                return None
+            if upcoming not in {"none", "fetch_run"} and not upcoming.startswith(("ground-", "recovery-")):
+                until = self.gait.begin_settle(now)
+                if until is not None:
+                    return until
             if (going_to_nest
                     or upcoming != "none" and not upcoming.startswith(("expression-", "ground-", "recovery-"))):
                 self.gesture_exit = self._happy_return_track(now, previous_image)
@@ -345,8 +355,11 @@ class SpriteAnimator:
                                                         ((name, index, end),), previous_image, token)
                     self.happy_return = None
             if self.gesture_exit is None:
-                self.gesture_exit = gesture_exit(self.clips, self.last_action, self.dense_token,
+                self.gesture_exit = gesture_exit(self.clips, self.last_action, self.live_film_token or self.dense_token,
                                                  upcoming, now, previous_image)
+            if self.gesture_exit is not None:
+                self.gesture_exit.first_raw = (self.raw_dense and previous_image is not None
+                                               and previous_image.info.get("lulu_frame") == self.dense_token)
         return self.gesture_exit.end if self.gesture_exit else None
 
     def finish_ground(self, now):
@@ -373,6 +386,9 @@ class SpriteAnimator:
                     segments.append((prefix + "-look", 17, 0))
         elif name == "pickup":
             segments = [(name, index, 0)]
+        elif name == "act-invite_play":
+            last = self.clips.count(name) - 1
+            segments = [(name, index, 0 if index < last / 2 else last)]
         elif name.startswith("dance-") and name != SETTLE_CLIP:
             if self.dance_exit is not None and self.exit_segments:
                 return
@@ -407,7 +423,22 @@ class SpriteAnimator:
         elif name == "feed-open" and index > 0:
             segments = [(name, index, 0)]
         elif name == "look-far":
-            segments = [(name, index, 0)]
+            last = self.clips.count(name) - 1
+            segments = [(name, index, 0 if index < last / 2 else last)]
+        elif name in {"recovery-offer", "recovery-release"}:
+            segments = ([(name, index, self.clips.count(name) - 1)] if name == "recovery-release" else
+                        [(name, index, self.clips.count(name) - 1),
+                         ("recovery-release", 0, self.clips.count("recovery-release") - 1)])
+        elif name.startswith("loaded-"):
+            if index >= 13:
+                phase = (index - 13) % 18
+                cells = range(index, 12 + phase, -18)
+                segments = [(name, cell, cell) for cell in cells]
+                segments.append((name, 12, 0))
+            else:
+                segments = [(name, index, 0)]
+            if self.clips.count("recovery-release"):
+                segments.append(("recovery-release", 0, self.clips.count("recovery-release") - 1))
         elif name.startswith("rest-"):
             last = self.clips.count(name) - 1
             segments = [(name, index, 0 if name != "rest-cup-close" and index < last / 3 else last)]
@@ -512,8 +543,9 @@ class SpriteAnimator:
         last = self.clips.count(name) - 1
         end = index if name == "nest-loop" else 0 if name == "nest-doze" and index < last / 2 else last
         settle_frames, eye_frames = (3, 2) if name == "nest-settle" else (1, 3)
+        stand_frames = max(5, seated_at // 2) if self.nest_lift_with_bedding else 4
         return ((name, index, end, settle_frames), ("nest-wake", min(2, alert), alert, eye_frames),
-                ("nest-settle", seated, seated, 1), ("nest-enter", seated_at, 0, 4))
+                ("nest-settle", seated, seated, 1), ("nest-enter", seated_at, 0, stand_frames))
 
     def _bridge_duration(self):
         if self.lift_bridge is None:
@@ -623,13 +655,10 @@ class SpriteAnimator:
                         last=self.clips.count(clip)-1
                         return self.clips.frame(clip,(index+(last-index)*age/duration)/30)
                     if age < .08:
-                        held=self.clips.frame(name,index/30)
-                        first=self.clips.frame("rise-to-hand",0)
-                        if age<=0 or first is None or held is None:
-                            return held
-                        image=Image.blend(held.convert("RGBa"),first.convert("RGBa"),age/.08).convert("RGBA")
-                        image.info.update(held.info)
-                        return image
+                        # Preserve the displayed closed-eyed seat before opening
+                        # the eyes in the authored rise. There is one exposure
+                        # throughout this grip handoff.
+                        return self.clips.frame(name,index/30)
                     return self.clips.frame("rise-to-hand",(age-.08)/(duration-.08)*37/30)
                 age -= duration
                 return (self.clips.frame('lift-enter', age) if age < .4 else
@@ -903,7 +932,7 @@ class SpriteAnimator:
                 return self.clips.frame("dance-sway-right-short", age - 0.6)
             return self.clips.frame("dance-cheer-short", age - 1.2)
         if action == "shy_glance":
-            return self.clips.frame("rest-look", age)
+            return self.clips.frame("rest-look", min(age, max(0.0, DURATIONS[Action.SHY_GLANCE] - age)))
         if action == "proud_orange":
             duration = DURATIONS[Action.PROUD_ORANGE]
             smile = max(0.0, min(1.0, age / 0.38, (duration - age) / 0.38))
@@ -921,13 +950,13 @@ class SpriteAnimator:
         if action == "water_offer":
             return self.clips.frame("rest-cup-enter", age) if age < 1.2 else self.clips.frame("rest-cup-hold", age-1.2, loop=True)
         if action == "look_far_offer":
-            return self.clips.frame("look-far", age) or self.clips.frame("rest-look", age)
+            return self.clips.frame("look-far", min(59 / 30, age % 5.4))
         if action == "toilet_offer":
             if age < 3:
                 return self.clips.frame("rest-stretch", age)
             if age < 4.2:
                 return self.clips.frame("friendly-wave", age - 3)
-            return self.clips.frame("rest-look", (age - 4.2) % 3.6)
+            return self.clips.frame("rest-look", min(35 / 30, (age - 4.2) % 3.6))
         if action == "invite_dance":
             return self.clips.frame("dance-routine-gentle", age)
         if action == "rest_offer":
@@ -981,9 +1010,11 @@ class SpriteAnimator:
                 image.info.update(pose.info)
                 return image
             return pose
-        if action == "highfive":
+        if action in {"highfive", "rhythm-highfive"}:
             self.last_highfive_age = age
             return self._highfive_frame(age)
+        if action == "rhythm-contact":
+            return self.clips.frame("contact", age)
         if action == "contact":
             start = self.contact_from
             end = 0.8 if start is not None and start < 0.8 else 2.5 if start is not None and 1.8 <= start < 2.5 else start
@@ -1021,7 +1052,8 @@ class SpriteAnimator:
                 src=min(35,int(self.pet_release_from*30+1e-6))
                 joined=self.clips.frame("cuddle-join",(src*4+min(3,round(age*30)))/30)
                 if joined is not None:return joined
-            return self.clips.frame("touch-nuzzle",age)
+            # Each cuddle-join bank ends on the third authored nuzzle frame.
+            return self.clips.frame("touch-nuzzle", age)
         if action == "work_cuddle":
             if age < WORK_CUDDLE_LEAD:
                 start = self.pet_release_from
@@ -1031,6 +1063,8 @@ class SpriteAnimator:
             return self.clips.frame("touch-nuzzle", age - WORK_CUDDLE_LEAD)
         if action == "boop":
             return self.clips.frame("touch-boop", age)
+        if action == "fetch-prepare":
+            return self.clips.frame("fetch-prepare", age) or self.images["idle", 0]
         if action == "lift":
             self.last_lift_age = age
             return self._lift_frame(age)
@@ -1117,12 +1151,16 @@ class SpriteAnimator:
         return True
 
     def begin_regrip(self) -> None:
-        if self.setdown is not None and self.last_action == "land" and self.dense_token:
+        if self.last_action == "land" and self.dense_token and self.dense_token[0] in {"land", "lift-enter"}:
             clip, index = self.dense_token
             end = 0 if clip == "land" else self.clips.count(clip) - 1
             # The HWND follows the hand immediately; keep the visible landing
             # reversal at authored speed even on a coarse presentation tick.
             self.regrip = PoseTrack(clip, index, end, max(0.12, abs(end - index) / self.clips.fps))
+        elif self.last_action == "lift" and self.dense_token and self.dense_token[0] in {"lift-enter", "lift-loop"}:
+            clip, index = self.dense_token
+            end = self.clips.count(clip) - 1
+            self.regrip = PoseTrack(clip, index, end, max(1, end - index) / self.clips.fps)
         else:
             self.regrip = None
         self.setdown = None
@@ -1153,13 +1191,15 @@ class SpriteAnimator:
                motion: MotionStyle = MotionStyle(), head_offset: float = 0.0, nest: bool = False,
                doze_period: float | None = 45, touch_pose: LiveTouchPose | None = None,
                eyes: tuple[float, float] | None = None, ambient: AmbientPose | None = None,
-               allow_happy_return: bool = False) -> Image.Image:
+               allow_happy_return: bool = False, reduced: bool = False,
+               prop_position: tuple[float, float] | None = None) -> Image.Image:
         ambient = ambient if action in {"none", "expression-waiting", "fetch_run", "recovery-carry"} and not still else None
         dt = max(0.0, min(0.1, now - self.last_time))
         if now < self.last_time:
             self.origin = now
             self.changed_at = now
         self.last_time = now
+        self.live_film_token = None
         if self.happy_return is not None:
             returning = self.happy_return
             if allow_happy_return and now < returning.end + 1 / self.clips.fps:
@@ -1171,6 +1211,7 @@ class SpriteAnimator:
                     self.current_landmark = self.landmarks[key]
                     self.previous = self.mood_join = None
                     self.mixed = image
+                    self.last_dense_pose = image
                     self.last_action = action
                     self.dense_token = token
                     self.raw_dense = image.info.get("lulu_frame") == token and image is not returning.first_pose
@@ -1184,7 +1225,9 @@ class SpriteAnimator:
                 if image is not self.gesture_exit.first_pose:
                     image = self._ground_dense(image)
                 self.dense_token=token
-                self.raw_dense=image.info.get("lulu_frame")==token and image is not self.gesture_exit.first_pose
+                self.last_dense_pose = image
+                self.raw_dense = (self.gesture_exit.first_raw if image is self.gesture_exit.first_pose
+                                  else image.info.get("lulu_frame") == token)
                 self.alpha=image.getchannel("A")
                 return image
         if self.dance_exit is not None and self.exit_segments:
@@ -1197,6 +1240,7 @@ class SpriteAnimator:
                 self.current_landmark = self.landmarks[self.target]
                 self.previous = self.mood_join = None
                 self.mixed = image
+                self.last_dense_pose = image
                 self.dense_token = image.info["lulu_frame"]
                 self.raw_dense = True
                 self.alpha = image.getchannel("A")
@@ -1206,9 +1250,7 @@ class SpriteAnimator:
             self.dance_exit = None
             self.exit_segments = []
             self.exit_finishes_at = now
-        if action.startswith("ground-"):
-            self.exit_segments = []
-        else:
+        if not action.startswith("ground-") or self.exit_segments:
             image = self._exit_frame(now)
             if image is None and (self.exit_endpoint_at is not None
                                   and now - self.exit_endpoint_at < 1 / self.clips.fps):
@@ -1218,6 +1260,7 @@ class SpriteAnimator:
                 # and props. The next action has not begun to render yet.
                 image = self._ground_dense(image)
                 self.mixed = image
+                self.last_dense_pose = image
                 self.dense_token = image.info.get("lulu_frame")
                 self.raw_dense = self.dense_token is not None
                 self.alpha = image.getchannel("A")
@@ -1230,6 +1273,7 @@ class SpriteAnimator:
                 key, action, motion, ambient = ("idle", 0), "none", MotionStyle(), None
             else:
                 self.dance_skip_land = False
+        prior_dense = self.dense_token
         self.raw_dense=False
         self.nest_active = nest
         self.calm_sleep = calm
@@ -1262,10 +1306,12 @@ class SpriteAnimator:
                 self.recovery_token=gait_image.info.get("lulu_frame")
                 self.last_action=action
                 self.dense_token=self.recovery_token
+                self.last_dense_pose = gait_image
                 self.raw_dense=True
                 self.alpha=gait_image.getchannel("A")
                 return gait_image
         else:
+            self.loaded_gait.last_token = None
             gait_image=self.gait.sample(ambient,now)
         if action == "lift" and self.gait.neutral_at and self.gait.neutral_at > now-dense_age:
             dense_age = max(0,now-self.gait.neutral_at)
@@ -1308,8 +1354,16 @@ class SpriteAnimator:
                 motion = replace(motion, lift=motion.lift * progress, sway=motion.sway * progress,
                                  stride=0.0, lean=0.0)
                 self.last_lift_age = index / 30 if track.clip == "lift-enter" else 0.4
+        elif gait_image is not None:
+            dense = None
+            self.last_action = action
         elif touch_pose is None:
-            dense = self._dense_frame(action, dense_age)
+            if reduced and action == "brush":
+                # Advance into an expressive held pose, with no repeating brush motion.
+                dense = self.clips.frame("pet-enter", min(.40, dense_age))
+                self.last_action = action
+            else:
+                dense = self._dense_frame(action, dense_age)
             if action == "land":
                 motion = replace(motion, grip=self.last_lift_motion.grip)
         else:
@@ -1328,17 +1382,28 @@ class SpriteAnimator:
             self.setdown = self.regrip = None
         if dense is not None:
             dense = self._ground_dense(dense)
-        self.dense_token = dense.info.get("lulu_frame") if dense is not None else None
+        visible_clip = gait_image if gait_image is not None else dense
+        self.dense_token = visible_clip.info.get("lulu_frame") if visible_clip is not None else None
         if (prop == 1 and self.dense_token is not None and self.dense_token[0] == f"act-{action}"
                 and self.clips.specs[self.dense_token[0]].get("baked_prop")):
             # The same visible leaf travels with the paw during playback and interruption.
             prop = None
+        if dense is None and self.mood_join is not None:
+            # A reduced-motion mood may advance a legacy key while the
+            # current authored edge is still visible. Finish that edge first.
+            if now - self.changed_at < self.duration:
+                key = self.target
+            else:
+                self.mixed = self.images[self.target]
+                self.current_landmark = self.landmarks[self.target]
+                self.mood_join = None
         if key != self.target:
             edge = MOOD_JOINS.get((self.target,key)) if dense is None and self.mixed is self.images.get(self.target) else None
             self.mood_join = edge
             changed_clip = self.target is not None and key[0] != self.target[0]
-            self.previous = self.mixed
-            self.previous_landmark = self.current_landmark
+            self.previous = (self.last_dense_pose if dense is None and prior_dense
+                             and self.last_dense_pose is not None else self.mixed)
+            self.previous_landmark = head_landmark(self.previous) if self.previous is not self.mixed else self.current_landmark
             self.duration = 0.17 if ambient is not None and changed_clip else 0.10
             if key[0] in {"gaze", "attention"}:
                 self.duration = 0.09 if action == "none" else 0.14
@@ -1380,7 +1445,8 @@ class SpriteAnimator:
             self.transform = (1.0, 1.0, 0.0, 0.0, 0.0)
             self.raw_dense = rendered is dense
             if not self.raw_dense:
-                rendered.info["lulu_render"] = self.dense_token
+                rendered.info["lulu_render"] = (*self.dense_token, "orange")
+            self.last_dense_pose = rendered
             return rendered
         stationary=(motion.lift<0.005 and motion.stride<0.005 and abs(motion.sway)<0.0001
                     and abs(motion.squash)<0.0005 and abs(motion.lean)<0.005 and motion.kick<0.005)
@@ -1396,6 +1462,7 @@ class SpriteAnimator:
                     rendered = warp_head(rendered, (96, 75, 100, 90),
                                          (96 + ambient.head_x, 75 + ambient.head_y, 100, 90), floor=125)
                 self.alpha = rendered.getchannel("A")
+                self.last_dense_pose = rendered
                 self.transform = (1.0, 1.0, 0.0, 0.0, 0.0)
                 return rendered
             if abs(head_offset) >= 0.015:
@@ -1403,9 +1470,11 @@ class SpriteAnimator:
                 offset = max(-3.0, min(3.0, head_offset))
                 rendered = warp_head(dense, (96, 75, 100, 90), (96 + offset, 75, 100, 90), floor=125)
                 self.alpha = rendered.getchannel("A")
+                self.last_dense_pose = rendered
                 self.transform = (1.0, 1.0, 0.0, 0.0, 0.0)
                 return rendered
             self.mixed=dense
+            self.last_dense_pose = dense
             self.alpha=dense.getchannel("A")
             self.transform=(1.0,1.0,0.0,0.0,0.0)
             self.raw_dense=True
@@ -1503,15 +1572,19 @@ class SpriteAnimator:
                 frame = self.nuzzle_clips.frame("nuzzle-to-lift",index/self.nuzzle_clips.fps)
                 if frame is not None:
                     base = frame
+                    self.live_film_token = frame.info.get("lulu_frame")
             elif level:
                 index = 4 * touch_pose.film_frame + level - 1
                 frame = self.nuzzle_clips.frame("gemini-nuzzle", index / self.nuzzle_clips.fps)
                 if frame is not None:
                     base = frame
+                    self.live_film_token = frame.info.get("lulu_frame")
         if eyes is not None and key[0] == "waiting" and action in {"none", "expression-waiting"}:
             base = shift_idle_eyes(base, *eyes, waiting=True)
         elif eyes is not None and action == "none" and dense is None and key == ("idle", 0):
             base = shift_idle_eyes(base if ambient is not None and (ambient.eyelid or ambient.scan) else target, *eyes)
+        elif eyes is not None and action == "fetch-prepare":
+            base = shift_idle_eyes(base, *eyes)
         if grip is not None and abs(motion.sway) > .001:
             # The loose pouch follows the suspended feet while the strap stays attached.
             base = sway_accessory(base, motion.sway * 30)
@@ -1541,7 +1614,8 @@ class SpriteAnimator:
                 center_x, center_y = 96 - 36 * progress, 126 + 19 * progress
                 base.alpha_composite(piece, (round(center_x - size / 2), round(center_y - size / 2)))
             else:
-                base.alpha_composite(piece, (72, 102))
+                x, y = prop_position or (96, 126)
+                base.alpha_composite(piece, (round(x - piece.width / 2), round(y - piece.height / 2)))
         rendered = base.convert("RGBa").transform(
             target.size, Image.Transform.AFFINE, (a, b, c, d, e, f),
             resample=Image.Resampling.BICUBIC,
@@ -1598,6 +1672,8 @@ class SpriteAnimator:
                     grounded.paste(rendered, (0, shift))
                     rendered = grounded
         self.alpha = rendered.getchannel("A")
+        if self.dense_token is not None:
+            self.last_dense_pose = rendered
         if idle_key is not None:
             rendered.info["lulu_render"] = idle_key
             self.idle_cache[idle_key] = rendered

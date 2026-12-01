@@ -32,9 +32,19 @@ class SleepLidAssetsTests(unittest.TestCase):
                 if index in EDITED:
                     self.assertNotEqual(visible(after), visible(before))
                     soles = (0, 177, 192, 208)
-                    self.assertEqual(visible(after.crop(soles)), visible(before.crop(soles)))
-                    center_hem = (78, 163, 113, 184)
-                    self.assertEqual(visible(after.crop(center_hem)), visible(before.crop(center_hem)))
+                    if 30 <= index <= 33:
+                        # The previously blended legs are the edited region.
+                        # Keep both planted bounds and the floor as that shape resolves.
+                        old_box, new_box = (frame.crop(soles).getchannel("A")
+                            .point(lambda alpha: 255 if alpha >= 96 else 0).getbbox()
+                            for frame in (before, after))
+                        self.assertEqual(new_box[3], old_box[3])
+                        self.assertLessEqual(abs(new_box[0] - old_box[0]), 1)
+                        self.assertLessEqual(abs(new_box[2] - old_box[2]), 1)
+                    else:
+                        self.assertEqual(visible(after.crop(soles)), visible(before.crop(soles)))
+                        center_hem = (78, 163, 113, 184)
+                        self.assertEqual(visible(after.crop(center_hem)), visible(before.crop(center_hem)))
                 elif 5 <= index <= 10:
                     # motion.18 repaired only the soft matte at the two sides.
                     restored = after.copy()

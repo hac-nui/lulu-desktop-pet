@@ -76,6 +76,8 @@ FEED_COOLDOWN = 45.0
 HABIT_INTERVAL = 35.0
 HIGHFIVE_LOWER_AT = 4.4
 WORK_CUDDLE_LEAD = 0.3
+TICKLE_GUARD_JOIN = 54 / 30
+BELLY_GUARD_JOIN = 9 / 30
 DURATIONS = {
     Action.PET: 1.4, Action.RELEASE: 0.8, Action.CUDDLE: 1.2, Action.BOOP: 1.2, Action.FEED: FEED_SECONDS,
     Action.BODY_TAP: 1.5,
@@ -216,6 +218,7 @@ class Companion:
     settled_for: float | None = None
     after: tuple[Action, ...] = ()
     tickle_requests: int = 0
+    tickle_guard_early: bool = False
     next_story_at: float = 0.0
     story_index: int = 0
     habit_interval: float = HABIT_INTERVAL
@@ -237,6 +240,7 @@ def begin(state: Companion, action: Action, now: float, after: tuple[Action, ...
                    release_duration=DURATIONS[Action.RELEASE],
                    after=DEFAULT_ENDINGS.get(action, ()) if after is None else after,
                    tickle_requests=1 if action == Action.TICKLE else 0,
+                   tickle_guard_early=False,
                    peek_from_belly=action == Action.PEEK and state.action == Action.BELLY_GUARD)
 
 
@@ -333,7 +337,11 @@ def play(state: Companion, action: Action, now: float) -> Companion:
     if action not in {Action.TICKLE, Action.DANCE}:
         raise ValueError("Unsupported play action")
     if state.action == Action.TICKLE and action == Action.TICKLE:
-        return replace(state, tickle_requests=min(3, state.tickle_requests + 1))
+        if state.tickle_requests == 3:
+            return state
+        return replace(state, tickle_requests=state.tickle_requests + 1,
+                       tickle_guard_early=(state.tickle_requests == 2
+                                          and now < state.started_at + TICKLE_GUARD_JOIN))
     if state.action in {Action.FEED, Action.TICKLE, Action.DANCE, Action.BELLY_GUARD, Action.PEEK}:
         return state
     if state.action == Action.WAKE:
@@ -380,6 +388,18 @@ def meet_palm(state: Companion, now: float, x: float, y: float) -> Companion:
     return state
 
 
+def action_duration(state: Companion) -> float:
+    if state.action == Action.WAKE:
+        return state.wake_duration
+    if state.action == Action.BRUSH_EXIT:
+        return state.brush_exit_duration
+    if state.action == Action.RELEASE:
+        return state.release_duration
+    if state.action == Action.TICKLE and state.tickle_guard_early:
+        return TICKLE_GUARD_JOIN
+    return DURATIONS[state.action]
+
+
 def advance(state: Companion, now: float) -> Companion:
     if state.action == Action.SLEEP:
         return wake(state, now) if state.sleep_until is not None and now >= state.sleep_until else state
@@ -389,11 +409,8 @@ def advance(state: Companion, now: float) -> Companion:
         return state
     if state.action == Action.NONE:
         return state
-    duration = DURATIONS[state.action]
-    if state.action == Action.WAKE:duration=state.wake_duration
-    elif state.action == Action.BRUSH_EXIT:duration=state.brush_exit_duration
-    elif state.action == Action.RELEASE:duration=state.release_duration
-    if now - state.started_at < duration:
+    duration = action_duration(state)
+    if now < state.started_at + duration:
         return state
     if state.action == Action.PET:
         return advance(begin(state, Action.RELEASE, state.started_at + DURATIONS[Action.PET]), now)
@@ -406,7 +423,12 @@ def advance(state: Companion, now: float) -> Companion:
             return begin(state, state.wake_into, now)
         return begin(state, Action.WAVE, now)
     if state.action == Action.TICKLE and state.tickle_requests >= 3:
-        return begin(state, Action.BELLY_GUARD, now)
+        # The two films share tickle[53] / guard[9]. A late request after
+        # the paws have started lowering uses the guard's standing entrance.
+        joined_at = state.started_at + duration
+        if state.tickle_guard_early:
+            joined_at -= BELLY_GUARD_JOIN
+        return advance(begin(state, Action.BELLY_GUARD, joined_at), now)
     if state.after:
         ended_at = state.started_at + duration
         following = begin(state, state.after[0], ended_at, state.after[1:])

@@ -116,7 +116,7 @@ class LifeReminderController:
         self.offering = True
         if self.offer_action is None:
             return
-        owner._show_interaction(now, keep_life=True)
+        owner._show_interaction(now, keep_life=True, paint=False)
         owner.state = replace(record_interaction(owner.state, now), mood=PetMood.IDLE)
         owner.happy_until = 0
         owner.companion = wake(owner.companion, now, self.offer_action) if owner.companion.action == Action.SLEEP else begin(owner.companion, self.offer_action, now)

@@ -10,6 +10,7 @@ from lulu_pet.companion import Action, Companion, begin
 from lulu_pet.movement import Point
 from lulu_pet.pet_state import PetMood
 from lulu_pet.pet_window import PetWindow
+from lulu_pet.session_presence import SessionPresence
 from lulu_pet.work_buddy import WorkBuddy
 from lulu_pet.fetch_game import FetchPhase
 
@@ -98,17 +99,21 @@ class SoftMotionWindowTests(unittest.TestCase):
         self.assertEqual(self.window.companion.action, Action.NONE)
         self.assertTrue(self.window.state.work_mode)
 
-    def test_leaving_quiet_delays_due_work_action_without_touching_break_clock(self):
+    def test_leaving_quiet_delays_work_action_and_resumes_remaining_break_time(self):
+        self.window.life.presence = SessionPresence(lambda: True)
         self.window.state = replace(self.window.state, work_mode=True)
         self.window.work_buddy = replace(self.window.work_buddy, break_minutes=25,
                                          next_action_at=0, next_break_at=5000)
         self.window.quiet_var.set(True)
         with patch("lulu_pet.pet_window.time.monotonic", return_value=100):
             self.window._toggle_quiet()
+        self.assertTrue(self.window.life.model.paused)
+        self.assertEqual(self.window.work_buddy.next_break_at, 5000)
         self.window.quiet_var.set(False)
         with patch("lulu_pet.pet_window.time.monotonic", return_value=1000):
             self.window._toggle_quiet()
         self.assertEqual(self.window.work_buddy.next_action_at, 1000+self.window.frequency.work)
+        self.assertFalse(self.window.life.model.paused)
         self.assertEqual(self.window.work_buddy.next_break_at, 5900)
         self.tick_state(1000.1)
         self.assertEqual(self.window.companion.action, Action.NONE)
@@ -137,7 +142,6 @@ class SoftMotionWindowTests(unittest.TestCase):
 
     def test_reminder_waits_for_meal_then_fires_only_once(self):
         from lulu_pet.life_controller import LifeReminderController
-        from lulu_pet.session_presence import SessionPresence
         self.window.state = replace(self.window.state, work_mode=True, mood=PetMood.IDLE)
         self.window.work_buddy = WorkBuddy.new(0, 25)
         self.window.life.close()

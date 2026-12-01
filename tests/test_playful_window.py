@@ -130,6 +130,7 @@ class PlayfulWindowTests(unittest.TestCase):
             self.window._start_fetch()
         self.assertIsNone(self.window.fetch_game)
         with patch("lulu_pet.pet_window.time.monotonic", return_value=110):
+            self.window._advance_state()
             self.window._rest_from_menu()
             self.window._start_fetch()
         self.assertTrue(self.window.pending_fetch)

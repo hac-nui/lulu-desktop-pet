@@ -176,12 +176,17 @@ def own_reminder_window(window, root):
             raise ctypes.WinError(ctypes.get_last_error())
 
 
-def noactivate_on_hit(root, matches):
-    """Keep mouse activation unchanged except over a matched client prop."""
+def noactivate_on_hit(root, widget, matches):
+    """Let a matched widget pixel receive the click without activating Tk."""
     if MACOS:
         # The Aqua pet is already an override-redirect window that cannot become key.
         return True
-    _, hwnd, _, _ = _native(root, flush=False)
+    user, hwnd, _, _ = _native(root, flush=False)
+    client = widget.winfo_id()
+    screen_to_client = user.ScreenToClient
+    screen_to_client.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.POINT)]
+    screen_to_client.restype = wintypes.BOOL
+    mouse = _mouse_api()
     controls = ctypes.WinDLL("comctl32", use_last_error=True)
     result = ctypes.c_ssize_t
     proc_type = ctypes.WINFUNCTYPE(result, wintypes.HWND, wintypes.UINT, wintypes.WPARAM,
@@ -199,8 +204,13 @@ def noactivate_on_hit(root, matches):
     @proc_type
     def proc(window, message, wparam, lparam, subclass, _):
         if message == 0x0021:  # WM_MOUSEACTIVATE
+            # Tk can dispatch this while Tcl_DoOneEvent owns the thread state.
+            # Neither coordinate conversion nor matches may call Tcl here.
             try:
-                if matches():
+                point = wintypes.POINT()
+                if (mouse.GetCursorPos(ctypes.byref(point))
+                        and screen_to_client(client, ctypes.byref(point))
+                        and matches(point.x, point.y)):
                     return 3  # MA_NOACTIVATE, with the click still delivered.
             except Exception:
                 LOGGER.exception("Could not route mouse activation for the gift")

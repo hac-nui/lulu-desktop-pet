@@ -23,7 +23,7 @@
       "fallback_file": "pet-exit.webp"
     },
     "lift-enter": {
-      "file": "lift-enter.webp",
+      "file": "lift-enter-r5.webp",
       "frames": 12
     },
     "lift-loop": {
@@ -32,12 +32,12 @@
       "fallback_file": "lift-loop.webp"
     },
     "land": {
-      "file": "land-settle.webp",
+      "file": "land-r5.webp",
       "frames": 18,
       "fallback_file": "land.webp"
     },
     "pickup": {
-      "file": "pickup.webp",
+      "file": "pickup-r4.webp",
       "frames": 24
     },
     "carry": {
@@ -53,28 +53,28 @@
       "frames": 18
     },
     "feed-open": {
-      "file": "feed-open-motion16.webp",
+      "file": "feed-open-film-motion20.webp",
       "frames": 48,
-      "pages": "feed-open-motion16-pages.zip",
-      "detail_file": "feed-open-motion16-2x.webp",
-      "detail_pages": "feed-open-motion16-2x-pages.zip"
+      "pages": "feed-open-film-motion20-pages.zip",
+      "detail_file": "feed-open-film-motion20-2x.webp",
+      "detail_pages": "feed-open-film-motion20-2x-pages.zip"
     },
     "feed-eat": {
-      "file": "feed-eat-motion16.webp",
+      "file": "feed-eat-film-motion20.webp",
       "frames": 72,
-      "pages": "feed-eat-motion16-pages.zip",
-      "detail_file": "feed-eat-motion16-2x.webp",
-      "detail_pages": "feed-eat-motion16-2x-pages.zip"
+      "pages": "feed-eat-film-motion20-pages.zip",
+      "detail_file": "feed-eat-film-motion20-2x.webp",
+      "detail_pages": "feed-eat-film-motion20-2x-pages.zip"
     },
     "feed-close": {
-      "file": "feed-close-motion16.webp",
+      "file": "feed-close-film-motion20.webp",
       "frames": 42,
-      "pages": "feed-close-motion16-pages.zip",
-      "detail_file": "feed-close-motion16-2x.webp",
-      "detail_pages": "feed-close-motion16-2x-pages.zip"
+      "pages": "feed-close-film-motion20-pages.zip",
+      "detail_file": "feed-close-film-motion20-2x.webp",
+      "detail_pages": "feed-close-film-motion20-2x-pages.zip"
     },
     "sleep-enter": {
-      "file": "sleep-enter-motion15-lids.webp",
+      "file": "sleep-enter-r4-motion.webp",
       "frames": 45,
       "fallback_file": "sleep-enter-motion14-seat.webp"
     },
@@ -83,7 +83,7 @@
       "frames": 96
     },
     "wake": {
-      "file": "wake-motion14-palm-rise.webp",
+      "file": "wake-r5.webp",
       "frames": 48,
       "fallback_file": "wake-motion14-palm-edges.webp"
     },
@@ -101,7 +101,7 @@
       "frames": 21
     },
     "highfive-close": {
-      "file": "highfive-close-motion7.webp",
+      "file": "highfive-close-r4.webp",
       "frames": 18,
       "fallback_file": "highfive-close.webp"
     },
@@ -167,11 +167,11 @@
       "frames": 12
     },
     "ground-left-rise": {
-      "file": "ground-left-rise.webp",
+      "file": "ground-left-rise-r4.webp",
       "frames": 24
     },
     "ground-left-stow": {
-      "file": "ground-left-stow-motion7-paws.webp",
+      "file": "ground-left-stow-r4.webp",
       "frames": 24
     },
     "dance-ready": {
@@ -267,7 +267,7 @@
       "fallback_file": "dance-cheer.webp"
     },
     "dance-cheer-short": {
-      "file": "dance-cheer-short-motion4.webp",
+      "file": "dance-cheer-short-r4.webp",
       "frames": 18,
       "fallback_file": "dance-cheer-short.webp"
     },
@@ -401,12 +401,12 @@
       ]
     },
     "dance-sway-left-short": {
-      "file": "dance-sway-left-short-motion7-paws.webp",
+      "file": "dance-sway-left-short-r4.webp",
       "frames": 18,
       "fallback_file": "dance-sway-left-short.webp"
     },
     "dance-sway-right-short": {
-      "file": "dance-sway-right-short-motion7-paws.webp",
+      "file": "dance-sway-right-short-r4.webp",
       "frames": 18,
       "fallback_file": "dance-sway-right-short.webp"
     },
@@ -423,15 +423,15 @@
       "frames": 18
     },
     "rest-look": {
-      "file": "rest-look.webp",
+      "file": "rest-look-r5.webp",
       "frames": 36
     },
     "rest-cup-enter": {
-      "file": "rest-cup-enter-motion17.webp",
+      "file": "rest-cup-enter-r4.webp",
       "frames": 36,
-      "pages": "rest-cup-enter-motion17-pages.zip",
-      "detail_file": "rest-cup-enter-motion17-2x.webp",
-      "detail_pages": "rest-cup-enter-motion17-2x.zip"
+      "pages": "rest-cup-enter-r4-pages.zip",
+      "detail_file": "rest-cup-enter-r4-2x.webp",
+      "detail_pages": "rest-cup-enter-r4-2x-pages.zip"
     },
     "rest-cup-hold": {
       "file": "cup-hold-motion15.webp",
@@ -439,11 +439,11 @@
       "pages": "cup-hold-motion15-pages.zip"
     },
     "rest-cup-close": {
-      "file": "rest-cup-close-motion17.webp",
+      "file": "rest-cup-close-r4.webp",
       "frames": 27,
-      "pages": "rest-cup-close-motion17-pages.zip",
-      "detail_file": "rest-cup-close-motion17-2x.webp",
-      "detail_pages": "rest-cup-close-motion17-2x.zip"
+      "pages": "rest-cup-close-r4-pages.zip",
+      "detail_file": "rest-cup-close-r4-2x.webp",
+      "detail_pages": "rest-cup-close-r4-2x-pages.zip"
     },
     "touch-relax-enter": {
       "file": "touch-relax-enter.webp",
@@ -518,12 +518,13 @@
       "brush_join": 8
     },
     "look-far": {
-      "file": "look-far.webp",
+      "file": "look-far-r4.webp",
       "frames": 60
     },
     "gemini-nuzzle": {
-      "file": "gemini-nuzzle.webp",
-      "frames": 180
+      "file": "gemini-nuzzle-r4.webp",
+      "frames": 180,
+      "pages": "gemini-nuzzle-r4-pages.zip"
     },
     "friendly-wave": {
       "file": "friendly-wave-motion7.webp",
@@ -543,37 +544,37 @@
       "frames": 9
     },
     "mood-joins-0": {
-      "file": "mood-joins-0-motion4.webp",
+      "file": "mood-joins-0-r4.webp",
       "frames": 27,
       "fallback_file": "mood-joins-0.webp"
     },
     "mood-joins-1": {
-      "file": "mood-joins-1-motion4.webp",
+      "file": "mood-joins-1-r4.webp",
       "frames": 27,
       "fallback_file": "mood-joins-1.webp"
     },
     "mood-joins-2": {
-      "file": "mood-joins-2-motion4.webp",
+      "file": "mood-joins-2-r4.webp",
       "frames": 27,
       "fallback_file": "mood-joins-2.webp"
     },
     "mood-joins-3": {
-      "file": "mood-joins-3-motion4.webp",
+      "file": "mood-joins-3-r4.webp",
       "frames": 27,
       "fallback_file": "mood-joins-3.webp"
     },
     "mood-joins-4": {
-      "file": "mood-joins-4-motion4.webp",
+      "file": "mood-joins-4-r4.webp",
       "frames": 27,
       "fallback_file": "mood-joins-4.webp"
     },
     "mood-joins-5": {
-      "file": "mood-joins-5-motion4.webp",
+      "file": "mood-joins-5-r4.webp",
       "frames": 18,
       "fallback_file": "mood-joins-5.webp"
     },
     "gait-right": {
-      "file": "gait-right-motion17.webp",
+      "file": "gait-right-r5.webp",
       "frames": 103,
       "cycle_distance": 55,
       "hit_targets": [
@@ -2446,7 +2447,7 @@
       "frames": 17
     },
     "gait-left": {
-      "file": "gait-left.webp",
+      "file": "gait-left-r5.webp",
       "frames": 103,
       "cycle_distance": 72,
       "hit_targets": [
@@ -4319,7 +4320,7 @@
       "frames": 105
     },
     "rise-to-hand": {
-      "file": "rise-to-hand-motion15-fringe.webp",
+      "file": "rise-to-hand-r5.webp",
       "frames": 38,
       "fallback_file": "rise-to-hand.webp"
     },
@@ -4332,11 +4333,11 @@
       "frames": 24
     },
     "work-nap-wake": {
-      "file": "work-nap-wake.webp",
+      "file": "work-nap-wake-r5.webp",
       "frames": 48
     },
     "recovery-pickup": {
-      "file": "recovery-pickup.webp",
+      "file": "recovery-pickup-r5.webp",
       "frames": 37,
       "ball_centres": [
         [
@@ -4489,138 +4490,138 @@
         ]
       ],
       "contact_frame": 18,
-      "detail_file": "recovery-pickup-2x.webp",
-      "pages": "recovery-pickup.zip",
-      "detail_pages": "detail-recovery-pickup.zip"
+      "detail_file": "recovery-pickup-r5-2x.webp",
+      "pages": "recovery-pickup-r5-pages.zip",
+      "detail_pages": "recovery-pickup-r5-2x-pages.zip"
     },
     "recovery-offer": {
-      "file": "recovery-offer.webp",
+      "file": "recovery-offer-r5.webp",
       "frames": 30,
       "ball_centres": [
         [
-          95,
-          127
-        ],
-        [
-          95,
-          127
-        ],
-        [
-          95,
-          127
-        ],
-        [
-          95,
-          127
-        ],
-        [
-          95,
-          128
-        ],
-        [
-          94,
-          128
-        ],
-        [
-          94,
-          128
-        ],
-        [
-          94,
-          128
-        ],
-        [
-          94,
-          127
-        ],
-        [
-          94,
-          124
-        ],
-        [
-          94,
-          120
-        ],
-        [
-          94,
-          117
-        ],
-        [
-          94,
-          112
-        ],
-        [
-          94,
-          109
-        ],
-        [
-          94,
-          107
-        ],
-        [
-          94,
-          106
-        ],
-        [
-          94,
-          106
-        ],
-        [
-          94,
-          108
-        ],
-        [
-          94,
-          110
-        ],
-        [
-          94,
-          113
-        ],
-        [
-          94,
-          114
-        ],
-        [
-          94,
-          114
-        ],
-        [
-          94,
-          115
-        ],
-        [
-          94,
-          116
-        ],
-        [
-          95,
-          119
-        ],
-        [
-          95,
-          122
-        ],
-        [
-          95,
-          125
-        ],
-        [
-          96,
-          128
-        ],
-        [
-          96,
-          129
-        ],
-        [
           96,
           130
+        ],
+        [
+          96,
+          131
+        ],
+        [
+          96,
+          132
+        ],
+        [
+          96,
+          132
+        ],
+        [
+          96,
+          133
+        ],
+        [
+          96,
+          134
+        ],
+        [
+          96,
+          135
+        ],
+        [
+          96,
+          135
+        ],
+        [
+          96,
+          136
+        ],
+        [
+          96,
+          136
+        ],
+        [
+          96,
+          137
+        ],
+        [
+          96,
+          137
+        ],
+        [
+          96,
+          138
+        ],
+        [
+          96,
+          138
+        ],
+        [
+          96,
+          139
+        ],
+        [
+          96,
+          139
+        ],
+        [
+          96,
+          139
+        ],
+        [
+          96,
+          139
+        ],
+        [
+          96,
+          139
+        ],
+        [
+          96,
+          139
+        ],
+        [
+          96,
+          139
+        ],
+        [
+          96,
+          139
+        ],
+        [
+          96,
+          138
+        ],
+        [
+          96,
+          138
+        ],
+        [
+          96,
+          138
+        ],
+        [
+          96,
+          138
+        ],
+        [
+          96,
+          138
+        ],
+        [
+          96,
+          138
+        ],
+        [
+          96,
+          138
+        ],
+        [
+          96,
+          138
         ]
       ],
-      "detail_file": "recovery-offer-2x.webp",
-      "pages": "recovery-offer.zip",
-      "detail_pages": "detail-recovery-offer.zip"
+      "detail_file": "recovery-offer-r5-2x.webp",
+      "pages": "recovery-offer-r5-pages.zip",
+      "detail_pages": "recovery-offer-r5-2x-pages.zip"
     },
     "act-hat": {
       "file": "act-hat-motion10.webp",
@@ -5818,27 +5819,35 @@
       ]
     },
     "act-full": {
-      "file": "act-full-motion16.webp",
+      "file": "act-full-film-motion20.webp",
       "frames": 54,
-      "pages": "act-full-motion16-pages.zip"
+      "pages": "act-full-film-motion20-pages.zip",
+      "detail_file": "act-full-film-motion20-2x.webp",
+      "detail_pages": "act-full-film-motion20-2x-pages.zip"
     },
     "act-bag": {
       "file": "act-bag-motion15.webp",
       "frames": 48
     },
     "act-tickle": {
-      "file": "act-tickle-motion7-arms.webp",
+      "file": "act-tickle-film-motion20.webp",
       "frames": 66,
-      "fallback_file": "act-tickle-motion5.webp"
+      "fallback_file": "act-tickle-motion5.webp",
+      "pages": "act-tickle-film-motion20-pages.zip",
+      "detail_file": "act-tickle-film-motion20-2x.webp",
+      "detail_pages": "act-tickle-film-motion20-2x-pages.zip"
     },
     "act-nuzzle": {
-      "file": "act-nuzzle.webp",
+      "file": "act-nuzzle-r5.webp",
       "frames": 36
     },
     "act-belly_guard": {
-      "file": "act-belly_guard-motion7-arms.webp",
+      "file": "act-belly_guard-film-motion20.webp",
       "frames": 36,
-      "fallback_file": "act-belly_guard-motion5.webp"
+      "fallback_file": "act-belly_guard-motion5.webp",
+      "pages": "act-belly_guard-film-motion20-pages.zip",
+      "detail_file": "act-belly_guard-film-motion20-2x.webp",
+      "detail_pages": "act-belly_guard-film-motion20-2x-pages.zip"
     },
     "act-peek": {
       "file": "act-peek.webp",
@@ -5853,7 +5862,7 @@
       "frames": 30
     },
     "act-bag_search": {
-      "file": "act-bag_search-motion14-bag.webp",
+      "file": "act-bag_search-r4.webp",
       "frames": 30
     },
     "act-wrong_item": {
@@ -5867,913 +5876,913 @@
       "baked_prop": true
     },
     "act-invite_play": {
-      "file": "act-invite_play.webp",
+      "file": "act-invite_play-r5.webp",
       "frames": 180,
       "orange_grip": [
         [
-          0,
-          0,
+          96,
+          157.0,
           0
         ],
         [
-          76.09,
-          136.94,
+          96,
+          156.0,
           0
         ],
         [
-          76.35,
-          136.76,
-          1
+          96,
+          155.0,
+          0
         ],
         [
-          76.77,
-          136.48,
+          96,
+          155.0,
+          0
+        ],
+        [
+          96,
+          154.0,
+          0
+        ],
+        [
+          96,
+          153.0,
+          0
+        ],
+        [
+          96,
+          153.0,
+          0
+        ],
+        [
+          96,
+          152.0,
+          0
+        ],
+        [
+          96,
+          151.0,
+          0
+        ],
+        [
+          96,
+          150.0,
+          0
+        ],
+        [
+          96,
+          149.0,
+          0
+        ],
+        [
+          96,
+          149.0,
+          0
+        ],
+        [
+          96,
+          148.0,
+          0
+        ],
+        [
+          96,
+          148.0,
           2
         ],
         [
-          77.33,
-          136.11,
-          4
-        ],
-        [
-          78.02,
-          135.65,
+          96,
+          147.0,
           5
         ],
         [
-          78.81,
-          135.12,
-          8
+          96,
+          147.0,
+          7
         ],
         [
-          79.7,
-          134.53,
-          10
+          96,
+          146.0,
+          9
         ],
         [
-          80.67,
-          133.89,
-          12
+          96,
+          146.0,
+          11
         ],
         [
-          81.7,
-          133.2,
-          15
+          96,
+          145.0,
+          14
         ],
         [
-          82.77,
-          132.49,
+          96,
+          145.0,
+          16
+        ],
+        [
+          96,
+          142.5,
           18
         ],
         [
-          83.88,
-          131.75,
-          21
+          96,
+          142.5,
+          20
         ],
         [
-          85.0,
-          131.0,
-          24
+          96,
+          140.0,
+          23
         ],
         [
-          86.12,
-          130.25,
+          96,
+          140.0,
+          25
+        ],
+        [
+          96,
+          137.5,
           27
         ],
         [
-          87.23,
-          129.51,
-          30
+          96,
+          137.5,
+          29
         ],
         [
-          88.3,
-          128.8,
-          33
+          96,
+          135.0,
+          32
         ],
         [
-          89.33,
-          128.11,
+          96,
+          135.0,
+          34
+        ],
+        [
+          96,
+          135.0,
           36
         ],
         [
-          90.3,
-          127.47,
+          96,
+          132.33,
           38
         ],
         [
-          91.19,
-          126.88,
-          40
+          96,
+          132.33,
+          39
         ],
         [
-          91.98,
-          126.35,
+          96,
+          129.67,
+          41
+        ],
+        [
+          96,
+          129.67,
           43
         ],
         [
-          92.67,
-          125.89,
+          96,
+          127.0,
           44
         ],
         [
-          93.23,
-          125.52,
+          96,
+          127.0,
           46
         ],
         [
-          93.65,
-          125.24,
-          47
-        ],
-        [
-          93.91,
-          125.06,
-          48
-        ],
-        [
-          94.0,
-          125.0,
-          48
-        ],
-        [
-          94.0,
-          125.0,
-          48
-        ],
-        [
-          94.0,
-          125.0,
-          48
-        ],
-        [
-          94.0,
-          125.0,
-          48
-        ],
-        [
-          94.0,
-          125.0,
-          48
-        ],
-        [
-          94.0,
-          125.0,
-          48
-        ],
-        [
-          94.0,
-          125.0,
-          48
-        ],
-        [
-          94.0,
-          125.15,
-          48
-        ],
-        [
-          94.0,
-          125.3,
-          48
-        ],
-        [
-          94.0,
-          125.46,
-          48
-        ],
-        [
-          94.0,
-          125.61,
-          48
-        ],
-        [
-          94.0,
-          125.76,
-          48
-        ],
-        [
-          94.0,
-          125.91,
-          48
-        ],
-        [
-          94.0,
-          126.0,
-          48
-        ],
-        [
-          94.0,
-          126.0,
-          48
-        ],
-        [
-          94.0,
-          126.0,
-          48
-        ],
-        [
-          94.0,
-          126.0,
-          48
-        ],
-        [
-          94.0,
-          126.0,
-          48
-        ],
-        [
-          94.0,
-          126.0,
-          48
-        ],
-        [
-          94.0,
-          126.0,
-          48
-        ],
-        [
-          94.0,
-          124.88,
-          48
-        ],
-        [
-          94.0,
-          123.6,
-          48
-        ],
-        [
-          94.0,
-          122.32,
-          48
-        ],
-        [
-          94.0,
-          121.04,
-          48
-        ],
-        [
-          94.0,
-          119.76,
-          48
-        ],
-        [
-          94.0,
-          118.41,
-          48
-        ],
-        [
-          94.0,
-          116.94,
-          48
-        ],
-        [
-          94.0,
-          115.48,
-          48
-        ],
-        [
-          94.0,
-          114.02,
-          48
-        ],
-        [
-          94.0,
-          112.55,
-          48
-        ],
-        [
-          94.0,
-          111.09,
-          48
-        ],
-        [
-          94.17,
-          109.97,
-          48
-        ],
-        [
-          94.35,
-          108.87,
-          48
-        ],
-        [
-          94.54,
-          107.78,
-          48
-        ],
-        [
-          94.72,
-          106.68,
-          48
-        ],
-        [
-          94.9,
-          105.58,
-          48
-        ],
-        [
-          95.0,
-          104.86,
-          48
-        ],
-        [
-          95.0,
-          104.55,
-          48
-        ],
-        [
-          95.0,
-          104.25,
-          48
-        ],
-        [
-          95.0,
-          104.1,
-          48
-        ],
-        [
-          95.0,
-          104.65,
-          48
-        ],
-        [
-          95.0,
-          105.2,
-          48
-        ],
-        [
-          95.0,
-          105.68,
-          48
-        ],
-        [
-          95.0,
-          106.16,
-          48
-        ],
-        [
-          95.0,
-          106.64,
-          48
-        ],
-        [
-          94.97,
-          107.13,
-          48
-        ],
-        [
-          94.83,
-          107.67,
-          48
-        ],
-        [
-          94.7,
-          108.2,
-          48
-        ],
-        [
-          94.57,
-          108.73,
-          48
-        ],
-        [
-          94.43,
-          109.27,
-          48
-        ],
-        [
-          94.3,
-          109.8,
-          48
-        ],
-        [
-          94.17,
-          110.33,
-          48
-        ],
-        [
-          94.03,
-          110.96,
-          48
-        ],
-        [
-          94.0,
-          111.18,
-          48
-        ],
-        [
-          94.0,
-          111.24,
-          48
-        ],
-        [
-          94.0,
-          111.29,
-          48
-        ],
-        [
-          94.0,
-          111.32,
-          48
-        ],
-        [
-          94.0,
-          111.32,
-          48
-        ],
-        [
-          94.0,
-          111.3,
-          48
-        ],
-        [
-          94.0,
-          111.26,
-          48
-        ],
-        [
-          94.0,
-          111.2,
-          48
-        ],
-        [
-          94.0,
-          111.11,
-          48
-        ],
-        [
-          94.0,
-          111.0,
-          48
-        ],
-        [
-          94.0,
-          110.87,
-          48
-        ],
-        [
-          94.0,
-          110.72,
-          48
-        ],
-        [
-          94.0,
-          110.59,
-          48
-        ],
-        [
-          94.0,
-          110.46,
-          48
-        ],
-        [
-          94.0,
-          110.33,
-          48
-        ],
-        [
-          94.0,
-          110.21,
-          48
-        ],
-        [
-          94.0,
-          110.1,
-          48
-        ],
-        [
-          94.0,
-          109.98,
-          48
-        ],
-        [
-          94.0,
-          109.82,
-          48
-        ],
-        [
-          94.0,
-          109.67,
-          48
-        ],
-        [
-          94.0,
-          109.54,
-          48
-        ],
-        [
-          94.0,
-          109.41,
-          48
-        ],
-        [
-          94.0,
-          109.3,
-          48
-        ],
-        [
-          94.0,
-          109.2,
-          48
-        ],
-        [
-          94.0,
-          109.11,
-          48
-        ],
-        [
-          94.0,
-          109.03,
-          48
-        ],
-        [
-          94.0,
-          108.97,
-          48
-        ],
-        [
-          94.0,
-          108.92,
-          48
-        ],
-        [
-          94.0,
-          108.88,
-          48
-        ],
-        [
-          94.0,
-          108.86,
-          48
-        ],
-        [
-          94.0,
-          108.84,
-          48
-        ],
-        [
-          94.0,
-          108.84,
-          48
-        ],
-        [
-          94.0,
-          108.85,
-          48
-        ],
-        [
-          94.0,
-          108.87,
-          48
-        ],
-        [
-          94.0,
-          108.91,
-          48
-        ],
-        [
-          94.0,
-          108.99,
-          48
-        ],
-        [
-          94.0,
-          109.1,
-          48
-        ],
-        [
-          94.0,
-          109.21,
-          48
-        ],
-        [
-          94.0,
-          109.33,
-          48
-        ],
-        [
-          94.0,
-          109.46,
-          48
-        ],
-        [
-          94.0,
-          109.59,
-          48
-        ],
-        [
-          94.0,
-          109.72,
-          48
-        ],
-        [
-          94.0,
-          109.86,
-          48
-        ],
-        [
-          94.0,
-          110.0,
-          48
-        ],
-        [
-          94.0,
-          110.14,
-          48
-        ],
-        [
-          94.0,
-          110.28,
-          48
-        ],
-        [
-          94.0,
-          110.41,
-          48
-        ],
-        [
-          94.0,
-          110.54,
-          48
-        ],
-        [
-          94.0,
-          110.67,
-          48
-        ],
-        [
-          94.0,
-          110.79,
-          48
-        ],
-        [
-          94.0,
-          110.85,
-          48
-        ],
-        [
-          94.0,
-          110.89,
-          48
-        ],
-        [
-          94.0,
-          110.93,
-          48
-        ],
-        [
-          94.0,
-          110.95,
-          48
-        ],
-        [
-          94.0,
-          110.96,
-          48
-        ],
-        [
-          94.0,
-          110.81,
-          48
-        ],
-        [
-          94.0,
-          110.64,
-          48
-        ],
-        [
-          94.0,
-          110.45,
-          48
-        ],
-        [
-          94.0,
-          110.24,
-          48
-        ],
-        [
-          94.0,
-          110.01,
-          48
-        ],
-        [
-          94.0,
-          109.78,
-          48
-        ],
-        [
-          94.0,
-          109.55,
-          48
-        ],
-        [
-          94.0,
-          109.31,
-          48
-        ],
-        [
-          94.0,
-          109.08,
-          48
-        ],
-        [
-          94.0,
-          109.98,
-          48
-        ],
-        [
-          94.0,
-          110.0,
-          48
-        ],
-        [
-          94.0,
-          110.66,
-          48
-        ],
-        [
-          94.0,
-          111.0,
-          48
-        ],
-        [
-          94.0,
-          111.0,
-          48
-        ],
-        [
-          94.08,
-          110.67,
-          48
-        ],
-        [
-          94.79,
-          107.83,
-          48
-        ],
-        [
-          95.0,
-          105.2,
-          48
-        ],
-        [
-          95.0,
-          104.17,
+          96,
+          124.33,
           48
         ],
         [
-          95.0,
-          105.0,
+          96,
+          124.33,
           48
         ],
         [
-          94.5,
-          108.0,
+          96,
+          124.33,
           48
         ],
         [
-          94.0,
-          111.0,
+          96,
+          121.67,
           48
         ],
         [
-          94.0,
-          115.0,
+          96,
+          121.67,
           48
         ],
         [
-          94.0,
+          96,
           119.0,
           48
         ],
         [
-          94.0,
-          122.5,
+          96,
+          119.0,
           48
         ],
         [
-          94.0,
-          126.0,
+          96,
+          118.0,
           48
         ],
         [
-          94.0,
-          125.39,
+          96,
+          118.0,
           48
         ],
         [
-          94.0,
+          96,
+          117.0,
+          48
+        ],
+        [
+          96,
+          117.0,
+          48
+        ],
+        [
+          96,
+          117.0,
+          48
+        ],
+        [
+          96,
+          116.0,
+          48
+        ],
+        [
+          96,
+          115.0,
+          48
+        ],
+        [
+          96,
+          115.0,
+          48
+        ],
+        [
+          96,
+          115.0,
+          48
+        ],
+        [
+          96,
+          114.0,
+          48
+        ],
+        [
+          96,
+          113.0,
+          48
+        ],
+        [
+          96,
+          113.0,
+          48
+        ],
+        [
+          96,
+          113.0,
+          48
+        ],
+        [
+          96,
+          112.83,
+          48
+        ],
+        [
+          96,
+          112.67,
+          48
+        ],
+        [
+          96,
+          112.67,
+          48
+        ],
+        [
+          96,
+          112.67,
+          48
+        ],
+        [
+          96,
+          112.5,
+          48
+        ],
+        [
+          96,
+          112.33,
+          48
+        ],
+        [
+          96,
+          112.33,
+          48
+        ],
+        [
+          96,
+          112.33,
+          48
+        ],
+        [
+          96,
+          112.17,
+          48
+        ],
+        [
+          96,
+          112.0,
+          48
+        ],
+        [
+          96,
+          112.0,
+          48
+        ],
+        [
+          96,
+          113.4,
+          48
+        ],
+        [
+          96,
+          113.4,
+          48
+        ],
+        [
+          96,
+          114.8,
+          48
+        ],
+        [
+          96,
+          116.2,
+          48
+        ],
+        [
+          96,
+          116.2,
+          48
+        ],
+        [
+          96,
+          117.6,
+          48
+        ],
+        [
+          96,
+          119.0,
+          48
+        ],
+        [
+          96,
+          119.0,
+          48
+        ],
+        [
+          96,
+          121.0,
+          48
+        ],
+        [
+          96,
+          123.0,
+          48
+        ],
+        [
+          96,
+          123.0,
+          48
+        ],
+        [
+          96,
           125.0,
           48
         ],
         [
-          94.0,
-          125.0,
+          96,
+          127.0,
           48
         ],
         [
-          93.87,
-          125.09,
+          96,
+          127.0,
           48
         ],
         [
-          93.5,
-          125.34,
+          96,
+          128.38,
+          48
+        ],
+        [
+          96,
+          129.75,
+          48
+        ],
+        [
+          96,
+          129.75,
+          48
+        ],
+        [
+          96,
+          131.12,
+          48
+        ],
+        [
+          96,
+          132.5,
+          48
+        ],
+        [
+          96,
+          132.5,
+          48
+        ],
+        [
+          96,
+          133.88,
+          48
+        ],
+        [
+          96,
+          135.25,
+          48
+        ],
+        [
+          96,
+          135.25,
+          48
+        ],
+        [
+          96,
+          136.62,
+          48
+        ],
+        [
+          96,
+          138.0,
+          48
+        ],
+        [
+          96,
+          138.0,
+          48
+        ],
+        [
+          96,
+          138.05,
+          48
+        ],
+        [
+          96,
+          138.11,
+          48
+        ],
+        [
+          96,
+          138.11,
+          48
+        ],
+        [
+          96,
+          138.16,
+          48
+        ],
+        [
+          96,
+          138.21,
+          48
+        ],
+        [
+          96,
+          138.21,
+          48
+        ],
+        [
+          96,
+          138.26,
+          48
+        ],
+        [
+          96,
+          138.32,
+          48
+        ],
+        [
+          96,
+          138.37,
+          48
+        ],
+        [
+          96,
+          138.37,
+          48
+        ],
+        [
+          96,
+          138.42,
+          48
+        ],
+        [
+          96,
+          138.47,
+          48
+        ],
+        [
+          96,
+          138.53,
+          48
+        ],
+        [
+          96,
+          138.58,
+          48
+        ],
+        [
+          96,
+          138.63,
+          48
+        ],
+        [
+          96,
+          138.63,
+          48
+        ],
+        [
+          96,
+          138.68,
+          48
+        ],
+        [
+          96,
+          138.74,
+          48
+        ],
+        [
+          96,
+          138.79,
+          48
+        ],
+        [
+          96,
+          138.84,
+          48
+        ],
+        [
+          96,
+          138.89,
+          48
+        ],
+        [
+          96,
+          138.89,
+          48
+        ],
+        [
+          96,
+          138.95,
+          48
+        ],
+        [
+          96,
+          139.0,
+          48
+        ],
+        [
+          96,
+          138.92,
+          48
+        ],
+        [
+          96,
+          138.85,
+          48
+        ],
+        [
+          96,
+          138.85,
+          48
+        ],
+        [
+          96,
+          138.77,
+          48
+        ],
+        [
+          96,
+          138.69,
+          48
+        ],
+        [
+          96,
+          138.62,
+          48
+        ],
+        [
+          96,
+          138.54,
+          48
+        ],
+        [
+          96,
+          138.46,
+          48
+        ],
+        [
+          96,
+          138.46,
+          48
+        ],
+        [
+          96,
+          138.38,
+          48
+        ],
+        [
+          96,
+          138.31,
+          48
+        ],
+        [
+          96,
+          138.31,
+          48
+        ],
+        [
+          96,
+          138.31,
+          48
+        ],
+        [
+          96,
+          138.23,
+          48
+        ],
+        [
+          96,
+          138.23,
+          48
+        ],
+        [
+          96,
+          138.23,
+          48
+        ],
+        [
+          96,
+          138.23,
+          48
+        ],
+        [
+          96,
+          138.15,
           47
         ],
         [
-          92.91,
-          125.73,
+          96,
+          138.15,
+          46
+        ],
+        [
+          96,
+          138.15,
           45
         ],
         [
-          92.13,
-          126.25,
+          96,
+          138.15,
+          45
+        ],
+        [
+          96,
+          138.15,
+          44
+        ],
+        [
+          96,
+          138.08,
           43
         ],
         [
-          91.19,
-          126.88,
+          96,
+          138.08,
+          42
+        ],
+        [
+          96,
+          138.08,
+          41
+        ],
+        [
+          96,
+          138.08,
           40
         ],
         [
-          90.11,
-          127.59,
+          96,
+          138.0,
+          39
+        ],
+        [
+          96,
+          138.0,
           38
         ],
         [
-          88.93,
-          128.38,
-          34
+          96,
+          138.0,
+          38
         ],
         [
-          87.66,
-          129.22,
+          96,
+          138.64,
+          37
+        ],
+        [
+          96,
+          139.27,
+          36
+        ],
+        [
+          96,
+          139.91,
+          35
+        ],
+        [
+          96,
+          140.55,
+          33
+        ],
+        [
+          96,
+          141.18,
           31
         ],
         [
-          86.35,
-          130.1,
+          96,
+          141.82,
           28
         ],
         [
-          85.0,
-          131.0,
+          96,
+          142.45,
+          26
+        ],
+        [
+          96,
+          143.09,
           24
         ],
         [
-          83.65,
-          131.9,
+          96,
+          143.73,
+          22
+        ],
+        [
+          96,
+          144.36,
           20
         ],
         [
-          82.34,
-          132.78,
-          17
+          96,
+          145.0,
+          18
         ],
         [
-          81.07,
-          133.62,
-          14
+          96,
+          145.58,
+          15
         ],
         [
-          79.89,
-          134.41,
-          10
+          96,
+          146.15,
+          13
         ],
         [
-          78.81,
-          135.12,
-          8
+          96,
+          146.73,
+          11
         ],
         [
-          77.87,
-          135.75,
-          5
+          96,
+          147.31,
+          9
         ],
         [
-          77.09,
-          136.27,
-          3
+          96,
+          147.88,
+          7
         ],
         [
-          76.5,
-          136.66,
-          1
+          96,
+          148.46,
+          4
         ],
         [
-          76.13,
-          136.91,
+          96,
+          149.04,
+          2
+        ],
+        [
+          96,
+          149.62,
           0
         ],
         [
-          0,
-          0,
+          96,
+          150.19,
+          0
+        ],
+        [
+          96,
+          150.77,
+          0
+        ],
+        [
+          96,
+          151.35,
+          0
+        ],
+        [
+          96,
+          151.92,
+          0
+        ],
+        [
+          96,
+          153.08,
+          0
+        ],
+        [
+          96,
+          153.65,
+          0
+        ],
+        [
+          96,
+          154.23,
+          0
+        ],
+        [
+          96,
+          154.81,
+          0
+        ],
+        [
+          96,
+          155.38,
+          0
+        ],
+        [
+          96,
+          155.96,
+          0
+        ],
+        [
+          96,
+          156.54,
+          0
+        ],
+        [
+          96,
+          157.12,
+          0
+        ],
+        [
+          96,
+          158.27,
+          0
+        ],
+        [
+          96,
+          158.85,
+          0
+        ],
+        [
+          96,
+          159.42,
+          0
+        ],
+        [
+          96,
+          160.0,
           0
         ]
       ]
     },
     "act-greet": {
-      "file": "act-greet.webp",
+      "file": "act-greet-r5.webp",
       "frames": 36
     },
     "expression-waiting": {
@@ -6781,7 +6790,7 @@
       "frames": 72
     },
     "notice-waiting": {
-      "file": "notice-waiting.webp",
+      "file": "notice-waiting-r4.webp",
       "frames": 8
     },
     "expression-crying": {
@@ -6790,7 +6799,7 @@
       "fallback_file": "expression-crying.webp"
     },
     "notice-crying": {
-      "file": "notice-crying.webp",
+      "file": "notice-crying-r4.webp",
       "frames": 8
     },
     "expression-angry": {
@@ -6798,7 +6807,7 @@
       "frames": 72
     },
     "notice-angry": {
-      "file": "notice-angry.webp",
+      "file": "notice-angry-r4.webp",
       "frames": 8
     },
     "expression-happy": {
@@ -6819,12 +6828,12 @@
       "frames": 8
     },
     "expression-talking": {
-      "file": "expression-talking-motion15.webp",
+      "file": "expression-talking-r4.webp",
       "frames": 45,
       "fallback_file": "expression-talking.webp"
     },
     "notice-talking": {
-      "file": "notice-talking.webp",
+      "file": "notice-talking-r4.webp",
       "frames": 8
     },
     "expression-failed": {
@@ -6837,10 +6846,10 @@
       "frames": 8
     },
     "loaded-right": {
-      "file": "loaded-right.webp",
+      "file": "loaded-right-r5.webp",
       "frames": 103,
       "cycle_distance": 56,
-      "pages": "loaded-right.zip",
+      "pages": "loaded-right-r5-pages.zip",
       "soles": [
         [
           87,
@@ -7675,10 +7684,10 @@
       ]
     },
     "loaded-left": {
-      "file": "loaded-left-motion17.webp",
+      "file": "loaded-left-r5.webp",
       "frames": 103,
       "cycle_distance": 66,
-      "pages": "loaded-left-motion17-pages.zip",
+      "pages": "loaded-left-r5-pages.zip",
       "soles": [
         [
           87,
@@ -8528,12 +8537,12 @@
       "fallback_file": "join-waiting-crying-motion4.webp"
     },
     "join-waiting-angry": {
-      "file": "join-waiting-angry-motion4.webp",
+      "file": "join-waiting-angry-r4-motion.webp",
       "frames": 35,
       "fallback_file": "join-waiting-angry.webp"
     },
     "join-waiting-happy": {
-      "file": "join-waiting-happy-motion4.webp",
+      "file": "join-waiting-happy-r4.webp",
       "frames": 35,
       "fallback_file": "join-waiting-happy.webp"
     },
@@ -8553,7 +8562,7 @@
       "fallback_file": "join-waiting-failed.webp"
     },
     "join-crying-waiting": {
-      "file": "join-crying-waiting-motion14.webp",
+      "file": "join-crying-waiting-r4.webp",
       "frames": 35,
       "fallback_file": "join-crying-waiting-motion4.webp"
     },
@@ -8563,7 +8572,7 @@
       "fallback_file": "join-crying-angry.webp"
     },
     "join-crying-happy": {
-      "file": "join-crying-happy-motion4.webp",
+      "file": "join-crying-happy-r4.webp",
       "frames": 35,
       "fallback_file": "join-crying-happy.webp"
     },
@@ -8573,7 +8582,7 @@
       "fallback_file": "join-crying-thinking.webp"
     },
     "join-crying-talking": {
-      "file": "join-crying-talking-motion4.webp",
+      "file": "join-crying-talking-r4.webp",
       "frames": 35,
       "fallback_file": "join-crying-talking.webp"
     },
@@ -8583,7 +8592,7 @@
       "fallback_file": "join-crying-failed.webp"
     },
     "join-angry-waiting": {
-      "file": "join-angry-waiting-motion4.webp",
+      "file": "join-angry-waiting-r4.webp",
       "frames": 35,
       "fallback_file": "join-angry-waiting.webp"
     },
@@ -8738,9 +8747,12 @@
       "pages": "scan-blink-single-motion7.zip"
     },
     "act-belly_peek": {
-      "file": "act-belly_peek-motion7-arms.webp",
+      "file": "act-belly_peek-film-motion20.webp",
       "frames": 27,
-      "fallback_file": "act-belly_peek-motion5.webp"
+      "fallback_file": "act-belly_peek-motion5.webp",
+      "pages": "act-belly_peek-film-motion20-pages.zip",
+      "detail_file": "act-belly_peek-film-motion20-2x.webp",
+      "detail_pages": "act-belly_peek-film-motion20-2x-pages.zip"
     },
     "dance-routine": {
       "file": "dance-routine-motion14.webp",
@@ -10993,6 +11005,22 @@
       "file": "nest-peek-motion18.webp",
       "pages": "nest-peek-motion18.zip",
       "frames": 3
+    },
+    "recovery-release": {
+      "frames": 24,
+      "file": "recovery-release-r5.webp",
+      "detail_file": "recovery-release-r5-2x.webp",
+      "pages": "recovery-release-r5-pages.zip",
+      "detail_pages": "recovery-release-r5-2x-pages.zip"
+    },
+    "fetch-prepare": {
+      "frames": 13,
+      "file": "fetch-prepare-r4.webp"
+    },
+    "gemini-nuzzle-release": {
+      "frames": 180,
+      "pages": "gemini-nuzzle-release-r4-pages.zip",
+      "file": "gemini-nuzzle-release-r4.webp"
     }
   }
 }

@@ -1,5 +1,7 @@
 """Time and sprite-space contact shared by the gift atlas and the orange."""
 
+from dataclasses import dataclass
+
 from lulu_pet.movement import Point
 
 
@@ -36,6 +38,19 @@ GIFT_CONTACT = {
          (17, (41, 117)), (20, (60, 129)), (24, (66, 134)), (28, (73, 136))),
     ),
 }
+
+
+@dataclass(frozen=True)
+class GiftHit:
+    """Client-relative exposed pixels from the same frame as the fruit."""
+
+    bounds: tuple[int, int, int, int]
+    pixels: bytes
+
+    def contains(self, x: int, y: int) -> bool:
+        left, top, width, height = self.bounds
+        x, y = x - left, y - top
+        return 0 <= x < width and 0 <= y < height and bool(self.pixels[y * width + x])
 
 
 def ease(value):

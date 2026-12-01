@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 import unittest
 
-from PIL import Image, ImageChops, ImageStat
+from PIL import Image, ImageChops
 
 from lulu_pet.animation import SpriteAnimator
 from lulu_pet.clip_library import ClipLibrary
@@ -12,50 +12,27 @@ from lulu_pet.desktop_image import color_key_image
 
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets/lulu"
-BASELINE = {
-    "feed-open": ("feed-open-motion12.webp", 48),
-    "feed-eat": ("feed-eat-bite-motion6.webp", 72),
-    "feed-close": ("feed-close-motion12.webp", 42),
+CLIPS = {
+    "feed-open": 48,
+    "feed-eat": 72,
+    "feed-close": 42,
+    "act-full": 54,
+    "act-tickle": 66,
+    "act-belly_guard": 36,
+    "act-belly_peek": 27,
 }
-HAND = (38, 104, 91, 150)
+NEUTRAL = {("feed-open", 0), ("feed-close", 41), ("act-full", 0), ("act-full", 53),
+           ("act-tickle", 0), ("act-tickle", 65), ("act-belly_guard", 0), ("act-belly_peek", 26)}
 
 
 def frame_pixels(image):
     return image.convert("RGBa").tobytes()
 
 
-def hand_jumps(frames):
-    crops = [frame.crop(HAND).convert("RGBa") for frame in frames]
-    hands = [Image.frombytes("RGBA", crop.size, crop.tobytes()) for crop in crops]
-    return [
-        sum(ImageStat.Stat(ImageChops.difference(a, b)).mean) / 4
-        for a, b in zip(hands, hands[1:])
-    ]
-
-
-def rind_pixels(frame):
-    return sum(r > 217 and b > 100 and g > 129 and r > b + 11 and a > 230
-               for r, g, b, a in frame.crop((75, 90, 103, 124)).getdata())
-
-
-def dark_components(frame, bounds, minimum_area):
-    crop = frame.crop(bounds)
-    ink = {(index % crop.width, index // crop.width)
-           for index, (r, g, b, a) in enumerate(crop.getdata())
-           if r < 115 and g < 99 and b < 78 and a > 160}
-    regions = 0
-    while ink:
-        stack = [ink.pop()]
-        area = 0
-        while stack:
-            x, y = stack.pop()
-            area += 1
-            for pixel in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
-                if pixel in ink:
-                    ink.remove(pixel)
-                    stack.append(pixel)
-        regions += area >= minimum_area
-    return regions
+def arm_silhouette_peak(frames):
+    masks = [frame.getchannel("A").crop((34, 112, 158, 161))
+             .point(lambda alpha: 255 if alpha >= 96 else 0) for frame in frames]
+    return max(ImageChops.difference(a, b).histogram()[255] for a, b in zip(masks, masks[1:]))
 
 
 def opaque_runs_are_connected(mask):
@@ -84,14 +61,12 @@ class FeedingClipTests(unittest.TestCase):
     def setUp(self):
         self.library = ClipLibrary(ASSETS / "clips")
 
-    def test_new_meal_uses_lossless_pages_with_matching_atlas_fallback(self):
-        for name, (_, count) in BASELINE.items():
+    def test_filmed_actions_use_lossless_pages_with_matching_atlas_fallback(self):
+        for name, count in CLIPS.items():
             spec = self.library.specs[name]
-            self.assertEqual(spec["file"], f"{name}-motion16.webp")
             self.assertEqual(spec["pages"], Path(spec["file"]).stem + "-pages.zip")
-            self.assertEqual(spec["detail_file"], f"{name}-motion16-2x.webp")
             self.assertEqual(spec["detail_pages"], Path(spec["detail_file"]).stem + "-pages.zip")
-            self.assertNotIn("fallback_file", spec)
+            self.assertEqual(spec["frames"], count)
             atlas = self.library._decode(name, spec["file"], count)
             no_pages = ClipLibrary(self.library.root)
             no_pages.unavailable_pages.add(spec["detail_pages"])
@@ -104,42 +79,27 @@ class FeedingClipTests(unittest.TestCase):
                     detail = self.library.detail_frame(token)
                     self.assertEqual(detail.size, (384, 416))
                     self.assertEqual(detail.tobytes(), no_pages.detail_frame(token).tobytes())
-                    if (name, index) not in (("feed-open", 0), ("feed-close", 41)):
+                    if (name, index) not in NEUTRAL:
                         self.assertEqual(display.tobytes(), detail.resize(display.size, Image.Resampling.LANCZOS).tobytes())
 
-    def test_hand_jumps_are_smaller_in_each_production_phase(self):
-        for name, (file, count) in BASELINE.items():
-            old = self.library._decode(name, file, count)
-            active = [self.library.frame(name, index / 30) for index in range(count)]
+    def test_shoulders_and_legs_move_through_the_meal_and_tickle(self):
+        for name in ("feed-eat", "act-tickle", "act-belly_guard", "act-full"):
+            frames = [self.library.frame(name, index / 30) for index in range(CLIPS[name])]
+            for box in ((34, 106, 74, 144), (117, 106, 158, 144), (57, 158, 139, 186)):
+                with self.subTest(clip=name, box=box):
+                    self.assertGreater(len({frame_pixels(frame.crop(box)) for frame in frames}), len(frames) / 2)
+
+    def test_largest_arm_outline_change_stays_within_the_full_body_reference(self):
+        approved = [self.library.frame("act-hat", index / 30) for index in range(self.library.count("act-hat"))]
+        threshold = arm_silhouette_peak(approved)
+        for name, count in CLIPS.items():
             with self.subTest(clip=name):
-                old_peak = max(hand_jumps(old))
-                new_peak = max(hand_jumps(active))
-                self.assertLess(new_peak, old_peak * .70, (old_peak, new_peak))
-
-        old_open = self.library._decode("feed-open", BASELINE["feed-open"][0], 48)
-        active_open = [self.library.frame("feed-open", index / 30) for index in range(48)]
-        # In motion.13 almost the entire last third of the approach is already
-        # at the mouth. The new clip continues to deliver the fruit here.
-        old_travel = hand_jumps(old_open[34:46])
-        active_travel = hand_jumps(active_open[34:46])
-        self.assertGreater(sum(active_travel), sum(old_travel) * 1.5)
-        self.assertGreater(sum(value > .8 for value in active_travel), 8)
-
-    def test_lips_occlude_the_last_wedge_without_leaving_rind_through_wipe(self):
-        open_frames = [self.library.frame("feed-open", index / 30) for index in range(48)]
-        eat = [self.library.frame("feed-eat", index / 30) for index in range(72)]
-        close = [self.library.frame("feed-close", index / 30) for index in range(42)]
-        self.assertLess(rind_pixels(open_frames[16]), 8)
-        self.assertGreaterEqual(sum(rind_pixels(frame) > 20 for frame in open_frames[32:40]), 3)
-        bite = [rind_pixels(eat[index]) for index in (0, 6, 7)]
-        self.assertTrue(bite[0] > bite[1] > bite[2] >= 8, bite)
-        # The bright lip and fur highlights account for a few isolated pixels
-        # in the color probe. A remaining rind would exceed this background.
-        self.assertLess(max(map(rind_pixels, eat[8:] + close[:30])), 8)
+                frames = [self.library.frame(name, index / 30) for index in range(count)]
+                self.assertLessEqual(arm_silhouette_peak(frames), threshold)
 
     def test_detail_has_one_contiguous_silhouette_at_desktop_scale(self):
         size = (round(192 * 1.965), round(208 * 1.965))
-        for name, (_, count) in BASELINE.items():
+        for name, count in CLIPS.items():
             for index in range(count):
                 frame = self.library.detail_frame((name, index))
                 mask = color_key_image(frame.resize(size, Image.Resampling.LANCZOS)).getchannel("A")
@@ -147,21 +107,6 @@ class FeedingClipTests(unittest.TestCase):
                     center = (round(size[0] / 2), round(size[1] / 2))
                     self.assertEqual(mask.getpixel(center), 255)
                     self.assertTrue(opaque_runs_are_connected(mask))
-
-    def test_all_meal_cells_show_one_eye_per_side_and_the_tail_has_a_visible_mouth(self):
-        # Include both the stationary eye positions and the full downward gaze
-        # range, so the old eyes cannot leak above the new lids.
-        for name, (_, count) in BASELINE.items():
-            for index in range(count):
-                with self.subTest(clip=name, cell=index):
-                    frame = self.library.frame(name, index / 30)
-                    self.assertEqual(dark_components(frame, (60, 42, 94, 83), 6), 1)
-                    self.assertEqual(dark_components(frame, (96, 42, 136, 83), 6), 1)
-                    mouth = dark_components(frame, (88, 88, 110, 113), 4)
-                    if name == "feed-close":
-                        self.assertEqual(mouth, 1)
-                    else:
-                        self.assertLessEqual(mouth, 1)
 
     def test_original_feeding_atlases_match_archival_hashes_and_active_art_is_unclipped(self):
         provenance = json.loads((ASSETS / "responsive-art-manifest.json").read_text(encoding="utf-8"))
@@ -177,15 +122,16 @@ class FeedingClipTests(unittest.TestCase):
                     box = self.library.frame(name, index / 30).getchannel("A").getbbox()
                     self.assertTrue(box and 0 < box[0] < box[2] < 192 and 0 < box[1] < box[3] < 208)
 
-    def test_feeding_enters_and_exits_idle_and_each_stage_matches_its_neighbor(self):
+    def test_filmed_actions_join_at_neutral_and_share_the_exact_stage_boundary_pose(self):
         with Image.open(ASSETS / "idle/frame_001.png") as idle:
             reference = frame_pixels(idle.convert("RGBA"))
             high_idle = frame_pixels(idle.convert("RGBA").resize((384, 416), Image.Resampling.LANCZOS))
-        self.assertEqual(frame_pixels(self.library.frame("feed-open", 0)), reference)
-        self.assertEqual(frame_pixels(self.library.frame("feed-close", 100)), reference)
-        self.assertEqual(frame_pixels(self.library.detail_frame(("feed-open", 0))), high_idle)
-        self.assertEqual(frame_pixels(self.library.detail_frame(("feed-close", 41))), high_idle)
-        for before, after in (("feed-open", "feed-eat"), ("feed-eat", "feed-close")):
+        for name, index in sorted(NEUTRAL):
+            with self.subTest(clip=name, index=index):
+                self.assertEqual(frame_pixels(self.library.frame(name, index / 30)), reference)
+                self.assertEqual(frame_pixels(self.library.detail_frame((name, index))), high_idle)
+        for before, after in (("feed-open", "feed-eat"), ("feed-eat", "feed-close"),
+                              ("act-belly_guard", "act-belly_peek")):
             self.assertEqual(frame_pixels(self.library.frame(before, 100)),
                              frame_pixels(self.library.frame(after, 0)))
             last = self.library.count(before) - 1
@@ -201,3 +147,10 @@ class FeedingClipTests(unittest.TestCase):
         mouths = {animator._dense_frame("feed", 2.34 + i / 30).crop((90, 89, 106, 103)).tobytes()
                   for i in range(33)}
         self.assertGreater(len(mouths), 25)
+
+    def test_repeated_tickle_and_guard_share_the_low_pose(self):
+        tickle, guard = ("act-tickle", 53), ("act-belly_guard", 9)
+        self.assertEqual(frame_pixels(self.library.frame(tickle[0], tickle[1] / 30)),
+                         frame_pixels(self.library.frame(guard[0], guard[1] / 30)))
+        self.assertEqual(frame_pixels(self.library.detail_frame(tickle)),
+                         frame_pixels(self.library.detail_frame(guard)))

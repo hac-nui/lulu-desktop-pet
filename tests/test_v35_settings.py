@@ -8,6 +8,7 @@ import test_desktop_window_v3 as desktop_tests
 from lulu_pet.behavior_options import BehaviorOptions
 from lulu_pet.companion import Companion, Action
 from lulu_pet.life_reminders import ReminderOptions
+from lulu_pet.session_presence import SessionPresence
 from lulu_pet.settings_window import SettingsWindow
 
 
@@ -138,6 +139,7 @@ class UnifiedWindowIntegrationTests(unittest.TestCase):
 
     def test_preview_buttons_do_not_call_production_callbacks_or_mutate_state(self):
         life = self.window.life
+        life.presence = SessionPresence(lambda: True)
         self.window.companion = Companion.new(0)
         life.manual_until = 0
         before = (life.model.snapshot(10, 1800000000), self.window.bond,
@@ -149,6 +151,7 @@ class UnifiedWindowIntegrationTests(unittest.TestCase):
             preview = life.preview
             preview.prompt.buttons["toilet", "done"].invoke()
             preview.prompt.buttons["rest", "done"].invoke()
+            preview.prompt.snooze_buttons["water"].invoke()
             preview.prompt.buttons["water", "later"].invoke()
             respond.assert_not_called()
             persist.assert_not_called()
@@ -160,12 +163,16 @@ class UnifiedWindowIntegrationTests(unittest.TestCase):
 
     def test_preview_refuses_busy_and_old_tokens_cannot_respond(self):
         life = self.window.life
+        life.presence = SessionPresence(lambda: True)
         life.away = True
         self.assertFalse(life.open_preview())
         self.assertIsNone(life.preview)
         life.away = False
         self.window.companion = Companion.new(0)
         life.manual_until = 0
+        self.window.drag_offset = (0, 0)
+        self.assertFalse(life.open_preview())
+        self.window.drag_offset = None
         self.assertTrue(life.open_preview())
         preview = life.preview
         old_token = preview.token

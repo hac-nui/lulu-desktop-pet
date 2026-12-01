@@ -35,6 +35,11 @@ class PetWindowTkTests(unittest.TestCase):
         self.assertEqual(self.window.companion.action, Action.FEED)
         self.assertEqual(self.window.state.mood, PetMood.HAPPY)
         self.window.interaction_menu.invoke(2)
+        self.assertEqual(self.window.companion.action, Action.FEED)
+        self.assertIsNone(self.window.state.rest_until)
+        with patch("lulu_pet.pet_window.time.monotonic", return_value=self.window.companion.started_at + 6):
+            self.window._advance_state()
+            self.window.interaction_menu.invoke(2)
         self.assertIsNotNone(self.window.state.rest_until)
         self.window.modes_menu.invoke(0)
         self.assertFalse(self.window.state.chase_enabled)

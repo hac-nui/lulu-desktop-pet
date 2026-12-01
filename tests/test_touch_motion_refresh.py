@@ -24,8 +24,11 @@ class TouchMotionRefreshTests(unittest.TestCase):
         self.assertEqual(self.pet.companion.action, Action.NONE)
         self.assertIsNone(self.show(101.1))
         self.act(101.15, self.pet._on_release, press)
+        self.assertEqual(self.pet.companion.action, Action.NONE)
+        self.assertFalse(self.pet._commit_body_tap(101.49))
+        self.assertTrue(self.pet._commit_body_tap(101.5))
         self.assertEqual(self.pet.companion.action, Action.BODY_TAP)
-        self.assertEqual(self.show(101.4)[0], "act-body_tap")
+        self.assertEqual(self.show(101.5)[0], "act-body_tap")
         self.act(102, self.pet._on_press, press)
         drag = self.event(139, 168)
         self.act(102.1, self.pet._on_drag, drag)
@@ -34,6 +37,18 @@ class TouchMotionRefreshTests(unittest.TestCase):
         self.act(102.2, self.pet._on_release, drag)
         self.act(103, self.pet._on_double_click, self.event(106, 149))
         self.assertEqual(self.show(103.3)[0], "act-tickle")
+
+    def test_second_press_consumes_the_pending_body_tap(self):
+        self.pet.state = replace(self.pet.state, work_mode=False)
+        press = self.event(106, 149)
+        self.act(101, self.pet._on_press, press)
+        self.act(101.05, self.pet._on_release, press)
+        self.assertIsNone(self.show(101.44))
+        self.act(101.45, self.pet._on_double_click, press)
+        self.act(101.49, self.pet._on_release, press)
+        self.assertEqual(self.show(101.51)[0], "act-tickle")
+        self.assertFalse(self.pet._commit_body_tap(101.6))
+        self.assertIsNone(self.pet.animator.gesture_exit)
 
     def test_first_body_drag_reaches_the_lift_without_playing_a_tap_tail(self):
         self.pet.state = replace(self.pet.state, work_mode=False)

@@ -10,10 +10,12 @@
 
 | 系统 | 下载 | 启动 |
 | --- | --- | --- |
-| Windows x64 | [Windows ZIP · motion.20](https://github.com/jipeng6036-del/lulu-desktop-pet/releases/download/v3.12.0-motion.20/Lulu-3.12.0-motion.20-Windows-x64.zip) | 完整解压，双击 `Lulu/Lulu.exe` |
+| Windows x64 | [Windows ZIP · motion.21](https://github.com/jipeng6036-del/lulu-desktop-pet/releases/download/v3.12.0-motion.21/Lulu-3.12.0-motion.21-Windows-x64.zip) | 完整解压，双击 `Lulu/Lulu.exe` |
 | macOS Intel | [Mac ZIP · motion.19](https://github.com/jipeng6036-del/lulu-desktop-pet/releases/download/v3.12.0-motion.20/Lulu-3.12.0-motion.19-macOS-x86_64.zip) | 解压，打开 `Lulu.app` |
 
 Intel 版已在 macOS Sonoma 14.6.1 验证。Apple 芯片用户可按下方指南在本机从源码构建。[所有版本与文件校验值](https://github.com/jipeng6036-del/lulu-desktop-pet/releases)
+
+Windows motion.21 更新了短爪喂食、回蹭、捧杯、小窝和橘子游戏的动作衔接。[版本说明](docs/release-3.12.0-motion.21.zh-CN.md)
 
 <a id="日常"></a>
 
@@ -56,7 +58,7 @@ Intel 版已在 macOS Sonoma 14.6.1 验证。Apple 芯片用户可按下方指�
 
 ## 动作和表情在哪里？
 
-[角色素材目录](assets/lulu)收录了可直接浏览的 PNG 姿势帧，包括[开心](assets/lulu/happy)、[思考](assets/lulu/thinking)和[哭泣](assets/lulu/crying)。连续动画放在[动作图集](assets/lulu/clips)，可从[播放清单](assets/lulu/clips/manifest.json)按动作名找到对应的 WebP 和帧数。清单的 182 个片段含起手、收势和动作之间的过渡。
+[角色素材目录](assets/lulu)收录了可直接浏览的 PNG 姿势帧，包括[开心](assets/lulu/happy)、[思考](assets/lulu/thinking)和[哭泣](assets/lulu/crying)。连续动画放在[动作图集](assets/lulu/clips)，可从[播放清单](assets/lulu/clips/manifest.json)按动作名找到对应的 WebP 和帧数。清单的 185 个片段含起手、收势和动作之间的过渡。
 
 代码采用 [MIT 许可](LICENSE)。噜噜角色、插画与动画的使用范围见[美术权利说明](ARTWORK-RIGHTS.md)。
 
@@ -71,7 +73,7 @@ Intel 与 Apple 芯片使用同一份源码。在对应芯片的 Mac 上用原�
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-$env:PYTHONPATH = 'src;tests'
+$env:PYTHONPATH = '.;src;tests'
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 .\.venv\Scripts\python.exe src/main.py
 .\.venv\Scripts\python.exe tools/build_executable.py --output release/Lulu-Motion-Windows-x64.zip --work runs/build-motion

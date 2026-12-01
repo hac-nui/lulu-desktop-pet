@@ -154,10 +154,21 @@ class RhythmGame:
         self.first_hit = self.last_hit = None
 
     def pose(self, now: float) -> tuple[str, float, int]:
-        if self.last_hit is not None and 0 <= now - self.last_hit < self.contact_time:
-            return "contact", min(0.4, 2 * (now - self.last_hit)), 3
+        if self.last_hit is not None:
+            age = max(0.0, now - self.last_hit)
+            if self.phase == RhythmPhase.INPUT and age < .34:
+                return "rhythm-contact", min(age, .34 - age) * 2, 3
+            if self.phase in {RhythmPhase.NEXT, RhythmPhase.DONE} and age < .60:
+                return "rhythm-contact", age * (1.1 / .60), 3
         if self.phase == RhythmPhase.DEMO:
-            hand_up = self.demo_beat(now) is not None
-        else:
-            hand_up = self.phase == RhythmPhase.INPUT
-        return ("highfive", 0.8, 1) if hand_up else ("none", 0.0, 0)
+            for beat in self.patterns[self.level]:
+                age = now - self.phase_at - self.demo_lead - beat
+                if -.23 <= age < 0:
+                    return "rhythm-highfive", (age + .23) * (.8 / .23), 1
+                if 0 <= age < .11:
+                    return "rhythm-highfive", .8, 1
+                if .11 <= age < .36:
+                    return "rhythm-highfive", 4.4 + (age - .11) * (.6 / .25), 1
+        if self.phase == RhythmPhase.INPUT:
+            return "rhythm-highfive", min(.8, max(0, now - self.phase_at) * (.8 / .24)), 1
+        return "none", 0.0, 0

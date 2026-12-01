@@ -3,8 +3,9 @@ import unittest
 from unittest.mock import patch
 
 import test_desktop_window_v3 as desktop_tests
-from lulu_pet.companion import Action, CUP_STORY_ACTIONS
+from lulu_pet.companion import Action, CUP_STORY_ACTIONS, begin
 from lulu_pet.ground_game import GroundGame
+from lulu_pet.session_presence import SessionPresence
 
 
 class StoryWindowTests(unittest.TestCase):
@@ -99,14 +100,22 @@ class StoryWindowTests(unittest.TestCase):
         self.assertIsNone(self.window.fetch_game)
 
     def test_cup_timeout_emits_only_when_manually_started_and_opted_in(self):
-        self.window._apply_behavior(replace(self.window.preferences.behavior, speech_enabled=True))
+        self.window.life.presence = SessionPresence(lambda: True)
+        self.assertFalse(self.window.preferences.behavior.speech_enabled)
         with patch("time.monotonic", return_value=10):
             self.window._start_cup_story()
         self.tick(18)
+        self.assertIsNone(self.window.speech.text)
+        self.assertFalse(self.window.story_manual)
+        self.tick(19.1)
+
+        self.window._apply_behavior(replace(self.window.preferences.behavior, speech_enabled=True))
+        with patch("time.monotonic", return_value=20):
+            self.window._start_cup_story()
+        self.tick(28)
         self.assertIsNotNone(self.window.speech.text)
         self.assertFalse(self.window.story_manual)
         self.window._hide_speech()
-        from lulu_pet.companion import begin
         self.window.companion = begin(self.window.companion, Action.CUP_ENTER, 50)
         self.tick(58)
         self.assertIsNone(self.window.speech.text)

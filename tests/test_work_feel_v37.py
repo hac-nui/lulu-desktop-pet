@@ -87,6 +87,17 @@ class WorkFeelWindowTests(unittest.TestCase):
         self.assertEqual(self.window.companion.action, Action.WAKE)
         self.assertEqual(self.window.companion.wake_into, Action.PET)
 
+    def test_menu_during_work_nap_wake_finishes_the_displayed_stretch(self):
+        self.window.state = replace(self.window.state, work_mode=True)
+        self.window.companion = begin(self.window.companion, Action.WORK_NAP, 10)
+        with patch('time.monotonic', return_value=17.2):
+            self.window._show_current_frame()
+            clip, index = self.window.animator.dense_token
+            self.assertEqual(clip, "work-nap-wake")
+            self.window._hat_from_menu()
+        self.assertEqual(self.window.companion.action, Action.HAT)
+        self.assertEqual(self.window.animator.gesture_exit.segments, ((clip, index, 47),))
+
     def test_cup_wait_clicks_reply_instead_of_petting_or_feeding(self):
         for index, point in enumerate(((96, 75), (108, 139), (60, 145))):
             start = 10+index*20

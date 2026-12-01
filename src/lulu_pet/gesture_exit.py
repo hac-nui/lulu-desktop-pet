@@ -12,6 +12,7 @@ class GestureExit:
     first_pose: object
     first_token: tuple
     endpoint_at: float | None = None
+    first_raw: bool = False
 
     @property
     def end(self):
@@ -21,12 +22,13 @@ class GestureExit:
         t=max(0,(now-self.start)/self.duration)
         if t==0 and self.first_pose is not None:
             return self.first_pose,self.first_token
-        total=sum(abs(b-a) for _,a,b in self.segments)
-        pos=min(total,t*total)
-        for name,a,b in self.segments:
-            length=abs(b-a)
+        weights = [3 if name.startswith("gemini-nuzzle") else 1 for name, _, _ in self.segments]
+        total = sum(max(1, abs(b-a)) * weight for (_, a, b), weight in zip(self.segments, weights))
+        pos = min(total, t * total)
+        for (name, a, b), weight in zip(self.segments, weights):
+            length = max(1, abs(b-a)) * weight
             if pos<=length:
-                i=a+round(pos)*(1 if b>=a else -1)
+                i = a + min(abs(b-a), round(pos / weight)) * (1 if b >= a else -1)
                 return library.frame(name,i/library.fps),(name,i)
             pos-=length
         name,_,b=self.segments[-1]
@@ -102,15 +104,53 @@ def gesture_exit(library, previous, token, upcoming, now, first_pose):
             segments=[(name,index,last)]
         elif name=="cuddle-join":
             segments=[(name,index,index//4*4),("touch-relax-enter",index//4,0)]
+        elif name == "gemini-nuzzle":
+            # The bank stores four strengths for each authored exposure.
+            # Follow the currently displayed exposure down to its entry pose.
+            exposure, strength = divmod(index, 4)
+            segments = []
+            for step in range(strength, -1, -1):
+                cell = exposure * 4 + step
+                segments.append((name, cell, cell))
+            bridge = "gemini-nuzzle-release"
+            if library.count(bridge) >= exposure * 4 + 4:
+                segments.append((bridge, exposure * 4, exposure * 4 + 3))
+            segments.append(("touch-relax-enter", library.count("touch-relax-enter") - 1, 0))
         else:return None
-    elif previous=="highfive":
-        if upcoming == "contact":return None
-        if name=="highfive-enter":segments=[(name,index,0)]
+    elif previous in {"highfive", "contact", "rhythm-highfive", "rhythm-contact"}:
+        if upcoming in {"contact", "rhythm-contact", "rhythm-highfive"}:return None
+        if name=="contact":segments=[(name,index,last)]
+        elif name=="highfive-enter":segments=[(name,index,0)]
         elif name=="highfive-close":segments=[(name,index,last)]
         elif name in {"highfive-loop","highfive-look"}:
             anchor = last if name == "highfive-loop" and index > last / 2 else 0
             segments=[(name,index,anchor),("highfive-close",0,library.count("highfive-close")-1)]
         else:return None
+    elif previous == "happy_wiggle" and name.startswith("dance-") and name.endswith("-short"):
+        segments = [(name, index, last)]
+    elif previous in {"shy_glance", "work_breathe", "look_far_offer", "invite_dance"} and name in {
+            "rest-look", "look-far", "dance-routine-gentle"}:
+        segments = [(name, index, 0 if name == "rest-look" or index < last / 2 else last)]
+    elif name in {"wake", "work-nap-wake"}:
+        segments = [(name, index, last)]
+    elif name == "recovery-offer" and library.count("recovery-release"):
+        segments = [(name, index, last),
+                    ("recovery-release", 0, library.count("recovery-release") - 1)]
+    elif name == "recovery-release":
+        segments = [(name, index, last)]
+    elif name.startswith("notice-") and not upcoming.startswith("expression-"):
+        segments = [(name, index, 0)]
+    elif name.startswith(("expression-", "join-")) and not upcoming.startswith("expression-"):
+        segments = []
+        if name.startswith("join-"):
+            anchor = index // 7 * 7 + 6
+            segments.append((name, index, anchor))
+            expression = "expression-" + name.rsplit("-", 1)[-1]
+        else:
+            expression = name
+            segments.append((name, index, 0 if index < last / 2 else last))
+        entry = expression.replace("expression-", "notice-", 1)
+        segments.append((entry, library.count(entry) - 1, 0))
     elif previous=="proud_orange" and name=="touch-relax-exit":
         # A satisfied post-meal smile can be interrupted by choosing the brush.
         # Reopen the eyes from their actual pose before presenting the new action.
@@ -127,13 +167,15 @@ def gesture_exit(library, previous, token, upcoming, now, first_pose):
         segments = [(name, index, 0)]
     elif name.startswith("act-") and previous==name[4:]:
         # Bag search, a mistaken gift and stowing already share raised-paw endpoints.
-        if (previous,upcoming) in {("bag_search","wrong_item"),("wrong_item","stow")}:
+        if (previous,upcoming) in {("bag_search","wrong_item"),("wrong_item","stow"),
+                                   ("tickle","belly_guard")}:
             return None
         if previous == "belly_guard" and library.count("act-belly_peek"):
             if upcoming == "belly_peek":
                 return None  # The peek starts at the exact guarded pose.
             end = 0
         elif previous=="bag_search":end=0
+        elif previous=="body_tap":end=0 if index < 4 else last
         elif previous in {"stow", "belly_peek"}:end=last
         else:end=0 if index<last/2 else last
         segments=[(name,index,end)]
@@ -145,8 +187,8 @@ def gesture_exit(library, previous, token, upcoming, now, first_pose):
                 segments.append(("act-stow", 0, library.count("act-stow") - 1))
     else:
         return None
-    segments=tuple((n,a,b) for n,a,b in segments if b>=0 and a!=b)
-    distance=sum(abs(b-a) for _,a,b in segments)
+    segments=tuple((n,a,b) for n,a,b in segments if b>=0 and (a!=b or n=="gemini-nuzzle"))
+    distance=sum(max(1,abs(b-a)) for _,a,b in segments)
     if distance == 0 or (distance < 2 and not name.startswith("nest-")):return None
     # Direct regrips take over the HWND immediately. Voluntary gestures can
     # spend longer completing a release, while their own authored clock waits.
@@ -155,5 +197,7 @@ def gesture_exit(library, previous, token, upcoming, now, first_pose):
         # a physical drag; allow only a modest acceleration for that direct grip.
         speed=library.fps*(1.25 if upcoming=="lift" else 1.)
         return GestureExit(now,distance/speed,segments,first_pose,token)
+    if name == "gemini-nuzzle":
+        return GestureExit(now, .68, segments, first_pose, token)
     cap = (.18 if previous == "highfive" else .25) if upcoming == "lift" else .55
     return GestureExit(now,min(cap,max(2/library.fps,distance/48)),segments,first_pose,token)

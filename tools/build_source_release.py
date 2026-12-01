@@ -21,15 +21,22 @@ def build(output, build_report):
     files.update((ROOT / "tests").glob("*.py"))
     files.update(p for p in (ROOT / "tests/fixtures").rglob("*") if p.is_file())
     files.update(ROOT / name for name in (
-        "requirements-build.txt", "requirements-dev.txt", "THIRD_PARTY_NOTICES.md",
+        "requirements-build.txt", "requirements-dev.txt", "requirements-macos.txt",
+        "ARTWORK-RIGHTS.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "Mac移植说明.md",
         "tools/Lulu-version.txt", "tools/Lulu.manifest", "docs/source-guide.zh-CN.md",
-        "docs/portable-guide.zh-CN.txt", "docs/v312-interaction-clips.zh-CN.md",
+        "docs/portable-guide.zh-CN.txt", "docs/v312-interaction-clips.zh-CN.md", "docs/lulu-actions.gif",
+        "docs/macos-guide.zh-CN.md", "docs/macos-verification.zh-CN.md",
+        "docs/macos-build-receipt.json", "docs/macos-verification.json",
         f"docs/release-{report['versions']['Lulu']}.zh-CN.md",
         f"docs/verification-{report['versions']['Lulu']}.zh-CN.md",
         "docs/superpowers/plans/2026-10-19-lulu-ground-interaction.md",
         "docs/superpowers/plans/2026-10-19-lulu-soft-companion-v33.md",
         "docs/superpowers/plans/2026-10-23-lulu-life-reminders-v34.md",
         "docs/superpowers/plans/2026-10-24-lulu-companion-v35-proposal.md"))
+    files.update(p for p in (ROOT / "docs/showcase").iterdir() if p.is_file())
+    files.update(p for p in (ROOT / "licenses/macos").rglob("*") if p.is_file())
+    files.update((ROOT / "docs").glob("release-3.12.0-motion.*.zh-CN.md"))
+    files.update((ROOT / "docs").glob("verification-3.12.0-motion.*.zh-CN.md"))
     if report['versions']['Lulu'] in {'3.7.0', '3.9.0', '3.10.0', '3.10.1', '3.10.2', '3.10.3', '3.10.4', '3.10.5', '3.10.6', '3.10.7'}:
         files.add(ROOT/'docs/superpowers/plans/2026-10-24-lulu-work-feel-v37.md')
     art = json.loads((ROOT / "assets/lulu/ground-art-manifest.json").read_text(encoding="utf-8"))
@@ -50,7 +57,7 @@ def build(output, build_report):
             name = path.relative_to(ROOT).as_posix()
             if any(part in {".venv", ".git", ".codex", "__pycache__"} for part in path.relative_to(ROOT).parts):
                 raise ValueError(f"Development state in source list: {name}")
-            data = (ROOT / "docs/source-guide.zh-CN.md").read_bytes() if name == "README.md" else path.read_bytes()
+            data = path.read_bytes()
             hashes[name] = hashlib.sha256(data).hexdigest()
             archive.writestr("Lulu-Source/" + name, data)
         metadata = {"version": report["versions"]["Lulu"], "exe_zip_sha256": report["sha256"],

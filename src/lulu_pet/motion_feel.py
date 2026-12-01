@@ -234,8 +234,17 @@ class MotionFeel:
         self.drop_at: float | None = None
         self.phase = self.stride = self.lean = 0.0
         self.press_depth = self.press_velocity = 0.0
+        self.body_release_at: float | None = None
+
+    def release_body_press(self, now: float) -> None:
+        self.body_release_at = now
+
+    def cancel_body_release(self) -> None:
+        self.body_release_at = None
+        self.press_depth = self.press_velocity = 0.0
 
     def begin_hand(self, now: float, x: float, y: float, grip: tuple[float, float]) -> None:
+        self.body_release_at = None
         self.pointer = now, x, y
         self.sway_target = 0.0
         self.grip = grip
@@ -260,6 +269,8 @@ class MotionFeel:
         self.last_at += delta
         if self.drop_at is not None:
             self.drop_at += delta
+        if self.body_release_at is not None:
+            self.body_release_at += delta
         if self.pointer is not None:
             t, x, y = self.pointer
             self.pointer = t + delta, x, y
@@ -282,5 +293,15 @@ class MotionFeel:
         self.lean += ((max(-1.0, min(1.0, dx / max(1, dt * 190))) if moving else 0.0) - self.lean) * blend
         age = now - self.drop_at if self.drop_at is not None else 10.0
         squash = 0.0 if held or not 0 <= age < 0.85 else sin(age * 17) * exp(-age * 6) * 0.045
+        if self.body_release_at is not None:
+            released = now - self.body_release_at
+            if released >= 0.22:
+                self.body_release_at = None
+            elif not held and released >= 0:
+                # A small elastic release stays under the same planted pose,
+                # including the first frames of a second press's reaction.
+                rebound = released / 0.045
+                tail = min(1.0, (0.22 - released) / 0.09)
+                squash -= 0.021 * rebound * exp(1 - rebound) * tail * tail * (3 - 2 * tail)
         return MotionStyle(self.lift, self.sway, squash+self.press_depth, self.stride, self.phase, self.lean,
                            grip=self.grip if held else None)

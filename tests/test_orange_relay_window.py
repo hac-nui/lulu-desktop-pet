@@ -217,6 +217,14 @@ class OrangeRelayWindowTests(unittest.TestCase):
             self.assertFalse(game.success)
             self.assertFalse(self.window.toy_window.visible)
             self.window._start_fetch("roll")
+        if self.window.pending_fetch:
+            for tick in range(1, 15):
+                with patch("lulu_pet.pet_window.time.monotonic", return_value=202.8 + tick / 30):
+                    self.window._show_current_frame()
+                    self.root.after_cancel(self.window.state_job)
+                    self.window._advance_state()
+                if self.window.fetch_game is not None:
+                    break
         self.assertIsNotNone(self.window.fetch_game)
         self.assertIsNot(self.window.fetch_game, game)
         self.assertEqual(self.window.fetch_game.phase, FetchPhase.ROLL_LOOK)

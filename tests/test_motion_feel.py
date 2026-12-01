@@ -72,6 +72,21 @@ class MotionFeelTests(unittest.TestCase):
         self.assertLess(styles[-1].lift, 0.0001)
         self.assertEqual(styles[-1].squash, 0)
 
+    def test_body_release_rebounds_under_the_same_pose_and_settles_before_double_deadline(self):
+        feel = MotionFeel(0)
+        feel.sample(0.045, False, (50, 50), pressed=True)
+        feel.release_body_press(0.045)
+        self.assertLess(feel.sample(0.078, False, (50, 50)).squash, -0.008)
+        self.assertLess(abs(feel.sample(0.28, False, (50, 50)).squash), 0.001)
+        self.assertIsNone(feel.body_release_at)
+
+    def test_body_release_does_not_transfer_to_a_drag(self):
+        feel = MotionFeel(0)
+        feel.release_body_press(0.05)
+        feel.begin_hand(0.07, 50, 50, (110, 145))
+        self.assertIsNone(feel.body_release_at)
+        self.assertEqual(feel.sample(0.08, True, (50, 50)).squash, 0)
+
     def test_gait_is_distance_driven_and_does_not_walk_when_held_or_idle(self):
         feel = MotionFeel(0)
         feel.sample(0, False, (0, 0))

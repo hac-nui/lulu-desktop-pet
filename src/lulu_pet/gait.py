@@ -94,6 +94,14 @@ class GaitPlayer:
             values.append(float(raw) if isinstance(raw,(float,int)) and 24<=raw<=100 else 50.0)
         return tuple(values)
 
+    def begin_settle(self, now):
+        if self.last_at is None or abs(self.yaw) < .025:
+            return None
+        if self.was_walking:
+            self.neutral_at = now + abs(self.yaw) / 3.5
+            self.was_walking = False
+        return self.neutral_at if now < self.neutral_at else None
+
     def sample(self,ambient,now):
         self.hit_targets = None
         self.last_token = None
@@ -108,9 +116,7 @@ class GaitPlayer:
             self.was_walking=False
             return None
         else:
-            if self.was_walking:
-                self.neutral_at=now+abs(self.yaw)/3.5
-                self.was_walking=False
+            self.begin_settle(now)
             dt=max(0.0,min(.1,now-self.last_at))
             self.yaw-=max(-3.5*dt,min(3.5*dt,self.yaw))
         self.last_at=now

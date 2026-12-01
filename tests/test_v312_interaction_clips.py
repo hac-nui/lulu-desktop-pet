@@ -73,14 +73,17 @@ class InteractionClipTests(unittest.TestCase):
         self.assertNotEqual(visible(exit_middle.crop((124, 132, 159, 160))), visible(join.crop((124, 132, 159, 160))))
         self.assertEqual(animator._dense_frame("brush-exit", animator.brush_release_duration(before.info["lulu_frame"])).info["lulu_frame"], ("brush-exit", 44))
 
-    def test_look_far_runs_once_and_keeps_the_last_pose_during_the_prompt(self):
+    def test_look_far_returns_to_neutral_and_can_repeat_during_the_prompt(self):
         animator = SpriteAnimator(self.paths, 0)
         first = animator._dense_frame(Action.LOOK_FAR_OFFER.value, 0)
+        peak = animator._dense_frame(Action.LOOK_FAR_OFFER.value, 1.2)
         final = animator._dense_frame(Action.LOOK_FAR_OFFER.value, 2)
         hold = animator._dense_frame(Action.LOOK_FAR_OFFER.value, DURATIONS[Action.LOOK_FAR_OFFER] - 1)
-        self.assertNotEqual(visible(first), visible(final))
+        self.assertEqual(visible(first), visible(animator.images["idle", 0]))
+        self.assertEqual(visible(first), visible(final))
+        self.assertNotEqual(visible(peak), visible(final))
         self.assertEqual(final.info["lulu_frame"], ("look-far", 59))
-        self.assertEqual(visible(final), visible(hold))
+        self.assertNotEqual(visible(final), visible(hold))
         animator.dense_token = hold.info["lulu_frame"]
         animator.finish_ground(4)
         self.assertEqual(visible(animator._exit_frame(4)), visible(hold))

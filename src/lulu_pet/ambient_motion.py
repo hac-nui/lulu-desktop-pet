@@ -54,6 +54,7 @@ class AmbientMotion:
         self.breath_phase = 0.0
         self.stride = self.step_phase = self.heading = 0.0
         self.facing = 0.0
+        self.last_step_at = None
         self.far_since = None
         self.walk_remaining = float("inf")
         self.cycle_distances = cycle_distances
@@ -128,14 +129,21 @@ class AmbientMotion:
         # along the actual path, including when the cursor reverses direction.
         travel = hypot(dx, dy)
         moving = walking and dt > 0 and 0.04 < travel < 55
+        if moving:
+            self.last_step_at = now
+        elif not walking:
+            self.last_step_at = None
         length = self.cycle_distances[int((dx if abs(dx)>.2 else self.facing)>=0)]
         progress = travel if pursuing else min(22.0, travel)
         self.step_phase = (self.step_phase + (progress*2*pi/length if moving else 0.0)) % (2*pi)
         weight = 1 - exp(-dt * (16 if moving else 19))
         drive = min(1.0, travel / max(dt * 155, 1.0)) if moving else 0.0
         direction = max(-1.0, min(1.0, dx / max(dt * 115, 1.0))) if moving else 0.0
-        self.stride += (drive - self.stride) * weight
-        self.heading += (direction - self.heading) * weight
+        waiting_for_step = (walking and not moving and travel <= .04 and self.last_step_at is not None
+                            and now - self.last_step_at < .09 and self.walk_remaining > .9)
+        if not waiting_for_step:
+            self.stride += (drive - self.stride) * weight
+            self.heading += (direction - self.heading) * weight
         side = (1 if dx > 0 else -1) if abs(dx) > .2 else (self.chase_side or (1 if self.facing >= 0 else -1))
         # The feet keep their phase on reversal. Turn the torso through the front,
         # and start facing the hand before the last short steps come to rest.
@@ -146,7 +154,8 @@ class AmbientMotion:
         else:
             target_facing = side * min(1.0,drive*1.8,self.walk_remaining/48) if moving else 0.0
         turn_rate = (5.0 if pursuing else 3.5) * dt
-        self.facing += max(-turn_rate,min(turn_rate,target_facing-self.facing))
+        if not waiting_for_step:
+            self.facing += max(-turn_rate,min(turn_rate,target_facing-self.facing))
         if not walking:
             self.stride = self.heading = self.facing = 0.0
         period = 3.65 if mode == "normal" else 4.5
