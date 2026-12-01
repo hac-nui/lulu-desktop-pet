@@ -21,7 +21,7 @@ Windows 保留原有的 Tk 窗口和系统托盘接入。Mac 使用 Aqua Tk 管�
 
 在带图形登录会话的目标 Mac 上使用原生 Python 3.12 和 Aqua Tk 8.6。Intel 验收使用 [python-build-standalone 20251217](https://github.com/astral-sh/python-build-standalone/releases/tag/20251217) 的 CPython 3.12.12 和 Tcl/Tk 8.6.14。对应的安装包为 `x86_64-apple-darwin-install_only` 或 `aarch64-apple-darwin-install_only`。构建还会调用 `iconutil`、`lipo`、`codesign` 和 `ditto`。
 
-在解压的 `Lulu-Source` 目录运行，将带 Aqua Tk 的 Python 加入 `PATH`。
+在仓库根目录或解压的 `Lulu-Source` 目录运行，将带 Aqua Tk 的原生 Python 加入 `PATH`。Apple 芯片应在原生 arm64 终端中构建。
 
 ```sh
 python3.12 -c 'import platform, tkinter; print(platform.machine(), tkinter.TkVersion)'
@@ -38,12 +38,13 @@ export TK_LIBRARY="$python_base/lib/tk8.6"
 
 ## 在对应芯片实机验收
 
-在与构建相同的架构上运行这套检查。验证器从 ZIP 解包，经 LaunchServices 启动软件，并检查签名、Mach-O 架构、自带 Tcl/Tk、菜单栏、动画解码、橘子游戏和杯子气泡。验收调用使用临时会话。
+在与构建相同的架构上运行这套检查。验证器从 ZIP 解包，经 LaunchServices 启动软件，并检查签名、Mach-O 架构、自带 Tcl/Tk、菜单栏、动画解码、橘子游戏和杯子气泡。验收调用使用临时会话，并在捧杯等待时模拟点击，检查回复气泡。
 
 ```sh
 arch=$(.venv/bin/python -c 'import platform; print(platform.machine())')
+version=$(PYTHONPATH=src .venv/bin/python -c 'from lulu_pet.version import VERSION; print(VERSION)')
 .venv/bin/python tools/verify_macos.py \
-  --archive "dist/Lulu-3.12.0-motion.19-macOS-$arch.zip" \
+  --archive "dist/Lulu-$version-macOS-$arch.zip" \
   --output "dist/verify-macos-$arch.json"
 PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -p test_macos_desktop.py -v
 ```

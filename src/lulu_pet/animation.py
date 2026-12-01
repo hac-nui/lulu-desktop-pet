@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from math import cos, exp, pi, sin
 from dataclasses import dataclass, replace
+from functools import partial
 from pathlib import Path
 from collections import OrderedDict
 
@@ -15,7 +16,7 @@ from lulu_pet.clip_library import ClipLibrary
 from lulu_pet.companion import Action, DURATIONS, HIGHFIVE_LOWER_AT, IDLE_PERFORMANCES, WORK_CUDDLE_LEAD
 from lulu_pet.ground_geometry import GROUND_Y
 from lulu_pet.gift_gesture import gift_cancel_segments
-from lulu_pet.desktop_image import ALPHA_TABLE
+from lulu_pet.desktop_image import ALPHA_TABLE, transform_sprite
 from lulu_pet.mood_joins import INDEX as MOOD_JOINS
 from lulu_pet.gait import GaitPlayer
 from lulu_pet.gesture_exit import GestureExit, IDLE_PAW_CLIPS, IDLE_PAW_DRAG_EXIT_LIMIT, gesture_exit, brush_landing_segments
@@ -91,7 +92,8 @@ def head_landmark(image: Image.Image) -> tuple[float, float, float, float]:
     return left + right, top + bottom + 30, (right - left) * 2, (bottom - top) * 2
 
 
-def warp_head(image: Image.Image, source: tuple, destination: tuple, floor: float = 150) -> Image.Image:
+def warp_head(image: Image.Image, source: tuple, destination: tuple, floor: float = 150,
+              *, smooth_edges: bool = False) -> Image.Image:
     cx, cy, width, height = source
     tx, ty, target_width, target_height = destination
     dx, dy = max(-18, min(18, tx - cx)), max(-15, min(15, ty - cy))
@@ -113,9 +115,8 @@ def warp_head(image: Image.Image, source: tuple, destination: tuple, floor: floa
     result = image.copy()
     if mesh:
         size = (image.width, mesh[-1][0][3])
-        head = image.convert("RGBa").transform(size, Image.Transform.MESH, mesh,
-                                               resample=Image.Resampling.BICUBIC)
-        result.paste(head.convert("RGBA"), (0, 0))
+        head = transform_sprite(image, size, Image.Transform.MESH, mesh, smooth_edges=smooth_edges)
+        result.paste(head, (0, 0))
     return result
 
 
@@ -176,7 +177,9 @@ def sway_accessory(image: Image.Image, amount: float) -> Image.Image:
 
 
 class SpriteAnimator:
-    def __init__(self, paths: dict[str, list[Path]], now: float) -> None:
+    def __init__(self, paths: dict[str, list[Path]], now: float, *, smooth_edges: bool = False) -> None:
+        self._warp_head = partial(warp_head, smooth_edges=smooth_edges)
+        self._smooth_edges = smooth_edges
         self.images: dict[tuple[str, int], Image.Image] = {}
         self.props: list[Image.Image] = []
         for clip, files in paths.items():
@@ -798,7 +801,7 @@ class SpriteAnimator:
             base = shift_idle_eyes(base, -2.3 * down, 3.4 * down)
         if abs(x) + abs(y) < 0.035:
             return base
-        return warp_head(base, (96, 75, 100, 90), (96 + x, 75 + y, 100, 90), floor=125)
+        return self._warp_head(base, (96, 75, 100, 90), (96 + x, 75 + y, 100, 90), floor=125)
 
     def invite_orange_box(self) -> tuple[int, int, int] | None:
         """Return the prop rectangle for the invitation frame on screen."""
@@ -1425,7 +1428,7 @@ class SpriteAnimator:
             if self.mood_join is not None and dense is None:
                 clip,start,step=self.mood_join
                 registered=self.clips.frame(clip,(start+step*round(weight*8))/self.clips.fps)
-            self.mixed = registered if registered is not None else warp_head(source, anchor, self.current_landmark)
+            self.mixed = registered if registered is not None else self._warp_head(source, anchor, self.current_landmark)
         else:
             self.mixed = target
             self.current_landmark = target_landmark
@@ -1459,7 +1462,7 @@ class SpriteAnimator:
                 self.mixed = dense
                 rendered = shift_idle_eyes(dense, *eyes, waiting=True) if eyes is not None else dense
                 if abs(ambient.head_x) + abs(ambient.head_y) >= 0.045:
-                    rendered = warp_head(rendered, (96, 75, 100, 90),
+                    rendered = self._warp_head(rendered, (96, 75, 100, 90),
                                          (96 + ambient.head_x, 75 + ambient.head_y, 100, 90), floor=125)
                 self.alpha = rendered.getchannel("A")
                 self.last_dense_pose = rendered
@@ -1468,7 +1471,7 @@ class SpriteAnimator:
             if abs(head_offset) >= 0.015:
                 # The authored dense pose already breathes; only move the head under the hand.
                 offset = max(-3.0, min(3.0, head_offset))
-                rendered = warp_head(dense, (96, 75, 100, 90), (96 + offset, 75, 100, 90), floor=125)
+                rendered = self._warp_head(dense, (96, 75, 100, 90), (96 + offset, 75, 100, 90), floor=125)
                 self.alpha = rendered.getchannel("A")
                 self.last_dense_pose = rendered
                 self.transform = (1.0, 1.0, 0.0, 0.0, 0.0)
@@ -1591,18 +1594,18 @@ class SpriteAnimator:
         elif action in {'lift', 'land', 'none', 'work_breathe'} and abs(motion.sway) > .001:
             base = sway_accessory(base, -motion.sway * 8)
         if touch_pose is not None:
-            base = warp_head(base, (96, 75, 100, 90),
+            base = self._warp_head(base, (96, 75, 100, 90),
                              (96 + touch_pose.x, 75 + touch_pose.y, 100, 90), floor=125)
         elif abs(head_offset) >= 0.015:
             offset = max(-3.0, min(3.0, head_offset))
-            base = warp_head(base, (96, 75, 100, 90), (96 + offset, 75, 100, 90), floor=125)
+            base = self._warp_head(base, (96, 75, 100, 90), (96 + offset, 75, 100, 90), floor=125)
         elif ambient is not None and gait_image is None:
             # Move the cap and leaf with the original head. Keep the lower
             # torso, diagonal strap and asymmetrical pouch anchored.
             head_x = ambient.head_x + ambient.heading * ambient.stride * 2.0
             head_y = ambient.head_y + abs(ambient.heading) * ambient.stride * 0.6
             if abs(head_x) + abs(head_y) >= 0.045:
-                base = warp_head(base, (96, 75, 100, 90), (96 + head_x, 75 + head_y, 100, 90), floor=125)
+                base = self._warp_head(base, (96, 75, 100, 90), (96 + head_x, 75 + head_y, 100, 90), floor=125)
         if prop is not None and 0 <= prop < len(self.props):
             base = base.copy()
             piece = self.props[prop]
@@ -1616,10 +1619,9 @@ class SpriteAnimator:
             else:
                 x, y = prop_position or (96, 126)
                 base.alpha_composite(piece, (round(x - piece.width / 2), round(y - piece.height / 2)))
-        rendered = base.convert("RGBa").transform(
-            target.size, Image.Transform.AFFINE, (a, b, c, d, e, f),
-            resample=Image.Resampling.BICUBIC,
-        ).convert("RGBA")
+        rendered = transform_sprite(
+            base, target.size, Image.Transform.AFFINE, (a, b, c, d, e, f), smooth_edges=self._smooth_edges,
+        )
         if gait_image is None and ambient is not None and ambient.stride >= 0.015:
             # Each step has a supported foot and a swinging foot. The mesh
             # reaches neither the pouch nor the other leg's inner seam.

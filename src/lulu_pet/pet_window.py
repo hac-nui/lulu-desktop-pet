@@ -13,7 +13,9 @@ from pathlib import Path
 try:
     from PIL import ImageTk
     from lulu_pet.animation import SpriteAnimator
-    from lulu_pet.desktop_image import DetailLookahead, color_key_image, contact_shadow, resize_sprite
+    from lulu_pet.desktop_image import (
+        ALPHA_TABLE, DetailLookahead, color_key_image, prepare_actor_frame, resize_sprite, transform_sprite,
+    )
 except ImportError:
     ImageTk = None
     SpriteAnimator = None
@@ -121,7 +123,7 @@ def _flick_ear(image, side, amount):
     from PIL import Image
 
     x, y = (46 if side < 0 else 122), 36
-    patch = image.crop((x, y, x + 24, y + 22)).convert("RGBa")
+    patch = image.crop((x, y, x + 24, y + 22))
 
     def vertex(px, py):
         if (px, py) == (12, 11):
@@ -133,8 +135,7 @@ def _flick_ear(image, side, amount):
         for top, bottom in ((0, 11), (11, 22)):
             quad = (*vertex(left, top), *vertex(left, bottom), *vertex(right, bottom), *vertex(right, top))
             mesh.append(((left, top, right, bottom), quad))
-    moved = patch.transform(patch.size, Image.Transform.MESH, mesh,
-                            resample=Image.Resampling.BICUBIC).convert("RGBA")
+    moved = transform_sprite(patch, patch.size, Image.Transform.MESH, mesh, smooth_edges=MACOS)
     result = image.copy()
     result.paste(moved, (x, y))
     return result
@@ -256,7 +257,8 @@ class PetWindow:
                 and (self.last_greeting_day is None or self.last_greeting_day < today)):
             self.companion = greet(self.companion, self.state.last_interaction_at, self.bond.favorite, self.bond.visits - 1)
             self.last_greeting_day = today
-        self.animator = SpriteAnimator(self.frame_paths, self.state.last_interaction_at) if SpriteAnimator else None
+        self.animator = (SpriteAnimator(self.frame_paths, self.state.last_interaction_at, smooth_edges=MACOS)
+                         if SpriteAnimator else None)
         if self.animator is None:
             LOGGER.warning("Smooth rendering is unavailable. Run Setup-Lulu.cmd to enable it.")
         else:
@@ -1191,7 +1193,9 @@ class PetWindow:
             size = round(GIFT_FRUIT_SIZE * self.render_scale)
             image = self.animator.props[0].resize((size, size), Image.Resampling.LANCZOS)
             # Point the leaf into the hand so the fruit emerges flesh first.
-            self.gift_art = color_key_image(ImageOps.mirror(image) if direction > 0 else image)
+            if direction > 0:
+                image = ImageOps.mirror(image)
+            self.gift_art = image if MACOS else color_key_image(image)
         if not gift and self.toy_window is None:
             rotation_frames = None
             if self.animator is not None:
@@ -3266,7 +3270,8 @@ class PetWindow:
             if abs(brush_y) >= 0.015:
                 from lulu_pet.animation import warp_head
 
-                image = warp_head(image, (96, 75, 100, 90), (96, 75 + brush_y, 100, 90), floor=125)
+                image = warp_head(image, (96, 75, 100, 90), (96, 75 + brush_y, 100, 90),
+                                  floor=125, smooth_edges=MACOS)
                 token = None
             if ear_motion is not None and ear_motion[1] > .025 and self.animator.gesture_exit is None:
                 image = _flick_ear(image, *ear_motion)
@@ -3357,7 +3362,7 @@ class PetWindow:
                     and shift == floor_offset == (0, 0) and patch is None
                     and detail_spec.get("detail_file") and detail_spec.get("detail_pages")):
                 if self.meal_detail is None:
-                    self.meal_detail = DetailLookahead(self.animator.clips, MEAL_CLIPS)
+                    self.meal_detail = DetailLookahead(self.animator.clips, MEAL_CLIPS, color_key=not MACOS)
                 ready_detail = self.meal_detail.take(token, size)
                 self.meal_detail.request_after(token, size, (clip_name,) if cup_transition else MEAL_CLIPS)
             elif self.meal_detail is not None:
@@ -3382,20 +3387,18 @@ class PetWindow:
                     image = move_patch(image, *patch)
                 if abs(self.render_scale - 1) > .001:
                     image = resize_sprite(image, size)
-                image = color_key_image(image)
-                if shift != (0, 0):
-                    from PIL import Image
-                    canvas = Image.new("RGBA", image.size)
-                    canvas.paste(image, shift)
-                    image = canvas
-                mask = image.getchannel("A")
-                image = contact_shadow(image, contact=shadow_level / 16, offset=floor_offset)
+                mask, image = prepare_actor_frame(
+                    image, color_key=not MACOS, contact=shadow_level / 16, shift=shift, floor_offset=floor_offset,
+                )
             if gift_position is not None:
                 exposed = gift_foreground(fruit, mask, gift_position, shade_contact=True)
                 if exposed is not None:
                     # One Tk photo publishes the pose, prop, and occlusion together.
                     image.alpha_composite(exposed, gift_position)
-                    gift_hit = GiftHit((*gift_position, *exposed.size), exposed.getchannel("A").tobytes())
+                    gift_alpha = exposed.getchannel("A")
+                    if MACOS:
+                        gift_alpha = gift_alpha.point(ALPHA_TABLE)
+                    gift_hit = GiftHit((*gift_position, *exposed.size), gift_alpha.tobytes())
             self.animator.alpha=mask
             if cache_key is not None:
                 frame=ImageTk.PhotoImage(image,master=self.root)
@@ -3568,6 +3571,12 @@ def run_app(asset_root: Path,smoke_ms: int | None = None,diagnostic_path: Path |
                         data["qa_states"] = (data.get("qa_states", []) + [{"at": window._now(), **state}])[-120:]
                         diagnostic_path.write_text(json.dumps(data, indent=2)+"\n", encoding="utf-8")
                         previous_qa_state = state
+                        if start_cup and window.companion.action == Action.CUP_WAIT:
+                            # Record the waiting pose before exercising the normal click bindings.
+                            x = round(108 * window.render_scale)
+                            y = round(139 * window.render_scale)
+                            window.label.event_generate("<ButtonPress-1>", x=x, y=y)
+                            window.label.event_generate("<ButtonRelease-1>", x=x, y=y)
                     root.after(250, report_qa_state)
                 root.after(250, report_qa_state)
         if smoke_ms is not None:

@@ -1,4 +1,4 @@
-"""Final-size alpha for Windows color-key windows, which cannot blend desktop edges."""
+"""Prepare sprite frames for native desktop overlays."""
 
 from concurrent.futures import ThreadPoolExecutor
 
@@ -13,6 +13,10 @@ SOLID = [0]*255+[255]
 PALE = [255 if i>=159 else 0 for i in range(256)]
 LOW_CHROMA = [255 if i<86 else 0 for i in range(256)]
 MATTE_DELTA = [max(0,min(255,(i-10)*12)) for i in range(256)]
+VISIBLE = [0 if value < 16 else 255 for value in range(256)]
+NEAR_OPAQUE = [0 if value < 240 else 255 for value in range(256)]
+DARK_EDGE_WEIGHT = [max(0, min(255, (155 - red) * 5)) for red in range(256)]
+DARK_EDGE_DELTA = [max(0, min(255, (difference - 48) * 8)) for difference in range(256)]
 
 
 def resize_sprite(image: Image.Image, size: tuple[int, int]) -> Image.Image:
@@ -45,6 +49,19 @@ def resize_sprite(image: Image.Image, size: tuple[int, int]) -> Image.Image:
     output.paste(resized.convert("RGBA"), (left, 0))
     output.info = image.info.copy()
     return output
+
+
+def transform_sprite(image, size, method, data, *, smooth_edges=False):
+    premultiplied = image.convert("RGBa")
+    cubic = premultiplied.transform(size, method, data, resample=Image.Resampling.BICUBIC)
+    if not smooth_edges:
+        return cubic.convert("RGBA")
+
+    # Cubic ringing can create dark pixels at a moving alpha boundary.
+    # Keep the cubic detail only inside the opaque part of the sprite.
+    linear = premultiplied.transform(size, method, data, resample=Image.Resampling.BILINEAR)
+    opaque = linear.getchannel("a").filter(ImageFilter.MinFilter(3)).point(SOLID)
+    return Image.composite(cubic, linear, opaque).convert("RGBA")
 
 
 def _padded_box(box, padding, size):
@@ -100,15 +117,61 @@ def contact_shadow(image: Image.Image, lifted=False, contact=1.0, offset=(0,0)) 
     return Image.alpha_composite(shadow, image)
 
 
+def _remove_dark_fringe(image: Image.Image, alpha: Image.Image) -> Image.Image:
+    visible = alpha.point(VISIBLE)
+    edge = ImageChops.subtract(visible, visible.filter(ImageFilter.MinFilter(3)))
+    dark = image.getchannel("R").point(DARK_EDGE_WEIGHT)
+    suspects = ImageChops.multiply(edge, dark)
+    bounds = suspects.getbbox()
+    if bounds is None:
+        return image
+
+    # Interpolated clips can carry matte color at the silhouette. Sample
+    # nearby opaque fur to correct that narrow band without touching alpha.
+    box = _padded_box(bounds, 5, image.size)
+    interior = image.crop(box)
+    core = alpha.crop(box).point(NEAR_OPAQUE).filter(ImageFilter.MinFilter(3))
+    interior.putalpha(core)
+    guide = interior.convert("RGBa").filter(ImageFilter.BoxBlur(4)).convert("RGBA")
+    guide_red, _, guide_blue, support = guide.split()
+    usable = support.point(lambda value: 255 if value >= 20 else 0)
+    warm = ImageChops.subtract(guide_red, guide_blue).point(lambda value: 255 if value >= 55 else 0)
+    delta = ImageChops.subtract(guide_red, image.getchannel("R").crop(box)).point(DARK_EDGE_DELTA)
+    weight = ImageChops.multiply(suspects.crop(box), ImageChops.multiply(delta, ImageChops.multiply(usable, warm)))
+    if weight.getbbox() is None:
+        return image
+    corrected = image.copy()
+    corrected.paste(guide.convert("RGB"), box[:2], weight)
+    corrected.putalpha(alpha)
+    return corrected
+
+
+def prepare_actor_frame(image: Image.Image, *, color_key: bool, contact: float = 1.0,
+                        shift=(0, 0), floor_offset=(0, 0)):
+    if color_key:
+        image = color_key_image(image)
+    if shift != (0, 0):
+        canvas = Image.new("RGBA", image.size)
+        canvas.paste(image, shift)
+        image = canvas
+    mask = image.getchannel("A")
+    if not color_key:
+        # Keep the hit region separate from the antialiased visual edge.
+        image = _remove_dark_fringe(image, mask)
+        mask = mask.point(ALPHA_TABLE)
+    return mask, contact_shadow(image, contact=contact, offset=floor_offset)
+
+
 class DetailLookahead:
     """Prepare a short run of unmodified detail pages away from the Tk thread."""
 
     LIMIT = 6
 
-    def __init__(self, clips: ClipLibrary, sequence: tuple[str, ...]) -> None:
+    def __init__(self, clips: ClipLibrary, sequence: tuple[str, ...], *, color_key: bool = True) -> None:
         # Each thread owns its archive handles and page cache.
         self._clips = ClipLibrary(clips.root)
         self._sequence = sequence
+        self._color_key = color_key
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="Lulu-detail")
         self._pending = {}
 
@@ -116,8 +179,7 @@ class DetailLookahead:
         image = self._clips.detail_page(*token)
         if image is None:
             return None
-        keyed = color_key_image(resize_sprite(image, size))
-        return keyed.getchannel("A"), contact_shadow(keyed)
+        return prepare_actor_frame(resize_sprite(image, size), color_key=self._color_key)
 
     def take(self, token, size):
         future = self._pending.pop((token, size), None)
