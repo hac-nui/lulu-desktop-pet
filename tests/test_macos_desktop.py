@@ -44,6 +44,33 @@ class MacDesktopTests(unittest.TestCase):
         set_passthrough(window, False)
         self.assertFalse(native.ignoresMouseEvents())
 
+    def test_native_sprite_preserves_edge_alpha_and_hit_threshold(self):
+        from AppKit import NSBitmapImageRep
+        from lulu_pet.pet_window import PetWindow
+
+        window = tk.Toplevel(self.root)
+        window.withdraw()
+        pet = PetWindow(window, Path(__file__).resolve().parents[1] / "assets/lulu")
+        self.addCleanup(pet.close)
+        window.deiconify()
+        window.update_idletasks()
+
+        native = pet.label._view.image()
+        bitmap = next(rep for rep in native.representations() if isinstance(rep, NSBitmapImageRep))
+        self.assertEqual((bitmap.pixelsWide(), bitmap.pixelsHigh()), (192, 208))
+        source = pet.last_actor_pose.getchannel("A")
+        samples = [
+            (x, y, alpha)
+            for y in range(160)
+            for x in range(source.width)
+            if 0 < (alpha := source.getpixel((x, y))) < 255
+        ]
+        self.assertTrue(any(alpha < 96 for _, _, alpha in samples))
+        self.assertTrue(any(alpha >= 96 for _, _, alpha in samples))
+        for x, y, alpha in samples:
+            self.assertEqual(round(bitmap.colorAtX_y_(x, y).alphaComponent() * 255), alpha)
+            self.assertEqual(pet._opaque_at(x, y), alpha >= 96)
+
     def test_right_click_and_control_click_open_context_menu(self):
         window = tk.Toplevel(self.root)
         label = tk.Label(window, text="噜噜")

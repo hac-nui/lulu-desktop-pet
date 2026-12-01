@@ -5,7 +5,7 @@ from lulu_pet.clip_library import ClipLibrary
 
 from PIL import Image, ImageDraw
 
-from lulu_pet.desktop_image import DetailLookahead, color_key_image, contact_shadow, resize_sprite
+from lulu_pet.desktop_image import DetailLookahead, color_key_image, contact_shadow, prepare_actor_frame, resize_sprite
 
 
 class DesktopImageTests(unittest.TestCase):
@@ -36,6 +36,33 @@ class DesktopImageTests(unittest.TestCase):
         ahead.close()
         self.assertFalse(ahead._clips._page_archives)
         self.assertTrue(all(not thread.is_alive() for thread in ahead._executor._threads))
+
+    def test_lookahead_preserves_translucent_edges_for_native_overlays(self):
+        clips = ClipLibrary(Path(__file__).resolve().parents[1] / "assets/lulu/clips")
+        self.addCleanup(clips.close)
+        ahead = DetailLookahead(clips, ("feed-open",), color_key=False)
+        self.addCleanup(ahead.close)
+        token, size = ("feed-open", 1), (288, 312)
+        ahead.request_after(("feed-open", 0), size)
+        ahead._pending[token, size].result(timeout=5)
+        mask, frame = ahead.take(token, size)
+
+        source = resize_sprite(clips.detail_frame(token), size)
+        self.assertEqual(frame.getchannel("A").tobytes(), contact_shadow(source).getchannel("A").tobytes())
+        self.assertEqual(mask.tobytes(), color_key_image(source).getchannel("A").tobytes())
+
+    def test_native_click_frame_corrects_dark_matte_without_changing_coverage(self):
+        clips = ClipLibrary(Path(__file__).resolve().parents[1] / "assets/lulu/clips")
+        self.addCleanup(clips.close)
+        source = clips.frame("act-body_tap", 11 / clips.fps)
+        _, frame = prepare_actor_frame(source, color_key=False, contact=0)
+        edge = (161, 129)
+
+        self.assertLess(source.getpixel(edge)[0], 110)
+        self.assertGreater(frame.getpixel(edge)[0], 180)
+        self.assertEqual(frame.getchannel("A").tobytes(), source.getchannel("A").tobytes())
+        self.assertEqual(frame.crop((75, 60, 117, 104)).tobytes(),
+                         source.crop((75, 60, 117, 104)).tobytes())
 
     def test_a_late_lookahead_is_discarded_and_window_close_joins_worker(self):
         clips = ClipLibrary(Path(__file__).resolve().parents[1] / "assets/lulu/clips")

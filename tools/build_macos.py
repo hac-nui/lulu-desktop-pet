@@ -206,9 +206,10 @@ def build(output: Path, work: Path, *, arch: str, version: str, identity: str | 
     versions["signing"] = "developer-id" if identity else "ad-hoc"
     version_receipt = work / "version.json"
     version_receipt.write_text(json.dumps(versions, indent=2) + "\n", encoding="utf-8")
-    notices = ROOT / "THIRD_PARTY_NOTICES.md"
+    notices = (ROOT / "LICENSE", ROOT / "ARTWORK-RIGHTS.md", ROOT / "THIRD_PARTY_NOTICES.md")
     data = [(str(path), str(path.parent.relative_to(ROOT))) for path in assets]
-    data.extend([(str(licenses), "LICENSES"), (str(notices), "."), (str(version_receipt), ".")])
+    data.extend((str(notice), ".") for notice in notices)
+    data.extend([(str(licenses), "LICENSES"), (str(version_receipt), ".")])
 
     app_parent = work / "dist"
     freeze(
@@ -235,7 +236,7 @@ def build(output: Path, work: Path, *, arch: str, version: str, identity: str | 
                 path.relative_to(ROOT).as_posix(): sha256(path)
                 for path in sorted({
                     *assets, *(ROOT / "src").rglob("*.py"), *(ROOT / "licenses/macos").rglob("*"),
-                    ROOT / "requirements-macos.txt", Path(__file__).resolve(), notices,
+                    ROOT / "requirements-macos.txt", Path(__file__).resolve(), *notices,
                 }) if path.is_file()
             },
             "runtime_assets": len(assets),
