@@ -11,7 +11,7 @@ from lulu_pet.gift_gesture import (
     GIFT_WAIT_SECONDS, GIFT_WAIT_START, gift_orange, gift_take_frame,
     gift_timeout_frame, gift_wait_pose,
 )
-from lulu_pet.ground_geometry import ORANGE_RADIUS, ground_anchor
+from lulu_pet.ground_geometry import ORANGE_RADIUS, PASS_PUSH_TRAVEL, PUSH_START, ground_anchor
 from lulu_pet.movement import Point, is_near
 
 
@@ -45,8 +45,8 @@ class GroundGame:
         self.floor = ground_anchor(origin, scale, client_offset).y
         self.roll_y = self.floor - self.radius
         self.lane_left, self.lane_right = area.x + 24 * scale, area.right - 24 * scale
-        starts = {-1: origin.x + client_offset.x + 16 * scale,
-                  1: origin.x + client_offset.x + 180 * scale}
+        starts = {side: origin.x + client_offset.x + x * scale for side, x in
+                  (PUSH_START if mode == "pass" else {-1: 16, 1: 180}).items()}
         rooms = {-1: starts[-1] - self.lane_left, 1: self.lane_right - starts[1]}
         preferred_direction = -1 if preferred_direction < 0 else 1
         self.direction = preferred_direction if rooms[preferred_direction] >= 100 * scale else max(rooms, key=rooms.get)
@@ -55,7 +55,8 @@ class GroundGame:
         self.contact_x = max(self.lane_left, min(self.lane_right, starts[self.direction]))
         available = self.lane_right - self.contact_x if self.direction > 0 else self.contact_x - self.lane_left
         self.distance = max(0, min(180 * scale, available - 4 * scale))
-        self.hand_travel = min((8 if self.direction > 0 else 16) * scale, self.distance / 4)
+        push_travel = PASS_PUSH_TRAVEL if mode == "pass" else 8 if self.direction > 0 else 16
+        self.hand_travel = min(push_travel * scale, self.distance / 4)
         self.follow_distance = min(38 * scale, max(0, self.distance - 65 * scale))
         self.bounds = Bounds(round(self.lane_left - self.radius), round(area.y),
                              round(self.lane_right + self.radius), max(round(area.y + 64), self.floor))
@@ -77,6 +78,8 @@ class GroundGame:
         self.deceleration = 150 * scale
         self.roll_deceleration = self.deceleration
         self.back_look_progress = 0.0
+        self.back_duration = 0.0
+        self.back_pose_age = 0.0
         self.retire_bent = False
         self.retire_snapshot = None
         self.steady_enabled = bool(steady)
@@ -86,6 +89,9 @@ class GroundGame:
         self.steady_used = False
         self.steady_x = max(self.lane_left, min(self.lane_right,
                            origin.x + client_offset.x + (158 if self.direction > 0 else 53) * scale))
+        if mode == "pass":
+            self.steady_x = max(self.lane_left, min(self.lane_right,
+                                self.contact_x - self.direction * 15 * scale))
 
     @property
     def active(self):
@@ -131,6 +137,8 @@ class GroundGame:
             return "ground-gift-" + side, self._gift_frame(now) / GIFT_FPS
         prefix = "ground-" + side + "-"
         age = max(0, now - self.phase_at)
+        if self.mode == "pass":
+            return self._pass_presentation(side, age)
         if self.phase == GroundPhase.LOOK:
             return prefix + "look", min(age, 17 / 30)
         if self.phase == GroundPhase.REACH:
@@ -195,6 +203,38 @@ class GroundGame:
             return prefix + "look", max(0, (1 - age / 0.55) * 17 / 30)
         return None
 
+    def _pass_presentation(self, side, age):
+        prefix = f"ground-pass-{side}-"
+        phases = {
+            GroundPhase.LOOK: ("look", 26), GroundPhase.REACH: ("reach", 21),
+            GroundPhase.PUSH: ("push", 17), GroundPhase.ROLL: ("rise", 26),
+            GroundPhase.CATCH: ("catch", 5), GroundPhase.STEADY: ("steady", 47),
+            GroundPhase.ACKNOWLEDGE: ("ack", 39),
+        }
+        if self.phase in phases:
+            action, last = phases[self.phase]
+            return prefix + action, min(age, last / 30)
+        if self.phase == GroundPhase.WAIT:
+            return prefix + "wait", age % (54 / 30)
+        if self.phase == GroundPhase.BACK:
+            if age < self.back_look_progress:
+                cycle = 54 / 30
+                drift = (self.back_pose_age + cycle / 2) % cycle - cycle / 2
+                if age == 0:
+                    return prefix + "wait", self.back_pose_age
+                return prefix + "wait", (drift * (1 - age / self.back_look_progress)) % cycle
+            progress = (age - self.back_look_progress) / max(.01, self.back_duration - self.back_look_progress)
+            return prefix + "receive", min(1, progress) * 33 / 30
+        if self.phase == GroundPhase.RETIRE and self.retire_snapshot is not None:
+            name, start = self.retire_snapshot
+            if name.endswith("-ack"):
+                return (name, start + age) if start + age < 39 / 30 else (prefix + "stow", age + start - 39 / 30)
+            if name.endswith("-steady"):
+                return (name, start + age) if start + age < 47 / 30 else (prefix + "stow", age + start - 47 / 30)
+        if self.phase == GroundPhase.RETIRE:
+            return prefix + ("stow" if self.retire_bent else "retire"), min(age, 16 / 30)
+        return None
+
     def _enter(self, phase, now):
         self.phase, self.phase_at = phase, now
         if phase == GroundPhase.PUSH:
@@ -247,8 +287,16 @@ class GroundGame:
             self.last_at = now
             self._enter(GroundPhase.BACK, now)
         elif now < self.deadline:
-            self.back_look_progress = self.presentation(now)[1]
+            pose_age = self.presentation(now)[1]
             self._launch(self.contact_x, minimum_duration=1.5)
+            if self.mode == "pass":
+                # Join the next crossing of the waiting pose before reaching.
+                # The ball and paw reach the receiving point at the same time.
+                self.back_pose_age = pose_age
+                self.back_look_progress = .16
+                self.back_duration = abs(self.body.velocity.x) / self.roll_deceleration
+            else:
+                self.back_look_progress = pose_age
             self.last_at = now
             self._enter(GroundPhase.BACK, now)
 
@@ -266,14 +314,16 @@ class GroundGame:
             self.retire_bent = self.phase in {GroundPhase.REACH, GroundPhase.PUSH, GroundPhase.CATCH, GroundPhase.BACK}
             self._enter(GroundPhase.RETIRE, now)
         age = now - self.phase_at
-        if self.phase == GroundPhase.LOOK and age >= 0.6 - 1e-8:
+        look_time, reach_time, push_time = (27 / 30, 22 / 30, 18 / 30) if self.mode == "pass" else (.6, .8, .4)
+        if self.phase == GroundPhase.LOOK and age >= look_time - 1e-8:
             self._enter(GroundPhase.REACH, now)
-        elif self.phase == GroundPhase.REACH and age >= 0.8 - 1e-8:
+        elif self.phase == GroundPhase.REACH and age >= reach_time - 1e-8:
             self._enter(GroundPhase.PUSH, now)
         elif self.phase == GroundPhase.PUSH:
-            t = min(1, age / 0.4)
-            self._position(self.contact_x + self.direction * self.hand_travel * t * t * (3 - 2 * t))
-            if age >= 0.4 - 1e-8:
+            t = min(1, age / (push_time - 1 / 30 if self.mode == "pass" else push_time))
+            progress = t if self.mode == "pass" else t * t * (3 - 2 * t)
+            self._position(self.contact_x + self.direction * self.hand_travel * progress)
+            if age >= push_time - 1e-8:
                 self._launch(self.contact_x + self.direction * self.distance)
                 self._enter(GroundPhase.ROLL, now)
         elif self.phase in {GroundPhase.ROLL, GroundPhase.FOLLOW, GroundPhase.BACK}:
@@ -288,7 +338,7 @@ class GroundGame:
                     self._enter(GroundPhase.WATCH, now)
             elif age >= 0.8 and abs(self.body.velocity.x) < 0.01:
                 self._enter(GroundPhase.WAIT, now)
-        elif self.phase == GroundPhase.CATCH and age >= 0.35:
+        elif self.phase == GroundPhase.CATCH and age >= (6 / 30 if self.mode == "pass" else .35):
             self.round_index += 1
             self.delivered = self.success = True
             if self.round_index >= 3 or now + 6 >= self.deadline:
@@ -305,10 +355,10 @@ class GroundGame:
             amount = fraction if fraction < 1 else 1 if fraction < 2 else 3 - fraction
             amount = amount * amount * (3 - 2 * amount)
             self._position(self.contact_x + (self.steady_x - self.contact_x) * amount)
-            if age >= 1.6:
+            if age >= 1.6 - 1e-8:
                 self._position(self.contact_x)
                 self._enter(GroundPhase.ACKNOWLEDGE, now)
-        elif self.phase == GroundPhase.ACKNOWLEDGE and age >= 3.15:
+        elif self.phase == GroundPhase.ACKNOWLEDGE and age >= (40 / 30 if self.mode == "pass" else 3.15):
             self._enter(GroundPhase.PUSH, now)
         elif self.phase == GroundPhase.WATCH and age >= 1.4:
             self.round_index = 1

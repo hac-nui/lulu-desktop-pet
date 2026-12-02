@@ -47,3 +47,14 @@ class GroundAnimationTests(unittest.TestCase):
                 for i in range(ceil(duration*30)+1):
                     animator.render(("idle", 0), 100 + i / 30, "none")
                 self.assertFalse(animator.exit_segments)
+
+    def test_grabbing_a_held_orange_enters_tracking_without_the_old_release(self):
+        for previous in ("recovery-ready", "recovery-offer"):
+            animator = self.animator()
+            animator.use_detail = True
+            offered = animator.render(("idle", 0), 5, previous, .95, eyes=(0, 2))
+            bridge = animator.finish_reaction_before("recovery-tracking", 5.03, offered)
+            self.assertIsNone(bridge)
+            tracked = animator.render(("idle", 0), 5.03, "recovery-tracking", 0, eyes=(-2, 1))
+            self.assertEqual(animator.dense_token, ("recovery-game-release", 0))
+            self.assertEqual(tracked.info["daily_detail"].size, (384, 416))

@@ -56,6 +56,7 @@ def runtime_files(project_root: Path) -> list[Path]:
             raise ValueError(f"{state}: expected {expected} frames, got {len(state_frames)}")
         frames.extend(state_frames)
     return sorted(required + list((project_root / "src").rglob("*.py")) + frames
+                  + list((project_root/"assets/lulu/daily-detail").glob("*.png"))
                   + list((project_root/"assets/lulu/clips").glob("*.webp"))
                   + list((project_root/"assets/lulu/clips").glob("*.zip")))
 

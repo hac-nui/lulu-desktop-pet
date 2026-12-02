@@ -8,6 +8,8 @@
 
 ## 把噜噜带到桌面上
 
+Windows 用户请下载下表的 **Windows x64 免安装 ZIP**，完整解压后即可运行。绿色 **Code → Download ZIP** 提供开发源码。也可以从 [Latest 发布页](https://github.com/jipeng6036-del/lulu-desktop-pet/releases/latest) 的 **Assets** 里下载文件名带 `Windows-x64` 的 ZIP。
+
 | 系统 | 最新可下载版本 | 启动 |
 | --- | --- | --- |
 | Windows x64 | [motion.24 第二版 · Windows ZIP](https://github.com/jipeng6036-del/lulu-desktop-pet/releases/download/v3.12.0-motion.24/Lulu-3.12.0-motion.24-Windows-x64-R2.zip) | 完整解压，双击 `Lulu/Lulu.exe` |

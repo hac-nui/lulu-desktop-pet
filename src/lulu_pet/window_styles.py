@@ -113,12 +113,12 @@ def native_mouse_state() -> NativeMouseState | None:
     user = _mouse_api()
     point = wintypes.POINT()
     foreground = user.GetForegroundWindow()
-    if not foreground or not user.GetCursorPos(ctypes.byref(point)):
+    if not user.GetCursorPos(ctypes.byref(point)):
         return None
     # SM_SWAPBUTTON selects the physical button corresponding to Tk's logical button 1.
     primary = 0x02 if user.GetSystemMetrics(23) else 0x01
     return NativeMouseState(Point(point.x, point.y), user.GetAsyncKeyState(primary) < 0,
-                            foreground, user.GetCapture())
+                            foreground or 0, user.GetCapture())
 
 
 def _native(root, *, flush=True):
@@ -164,16 +164,20 @@ def set_noactivate(root):
     return user, handle
 
 
-def own_reminder_window(window, root):
-    """Keep the reminder's own dismiss/close action and associate it with Lulu on Windows."""
-    if os.name != 'nt':
+def own_overlay_window(window, root):
+    """Keep an overlay above its own pet in the native Z order."""
+    if os.name != "nt":
         return
-    _, hwnd, get, set_ = _native(window)
+    user, hwnd, _, setter = _native(window)
     _, owner, _, _ = _native(root)
-    if get(hwnd,-8)!=owner:
+    user.GetWindow.argtypes = [wintypes.HWND, wintypes.UINT]
+    user.GetWindow.restype = wintypes.HWND
+    if user.GetWindow(hwnd, 4) != owner:  # GW_OWNER
         ctypes.set_last_error(0)
-        if not set_(hwnd,-8,owner) and ctypes.get_last_error():
+        if not setter(hwnd, -8, owner) and ctypes.get_last_error():  # GWLP_HWNDPARENT
             raise ctypes.WinError(ctypes.get_last_error())
+        if user.GetWindow(hwnd, 4) != owner:
+            raise OSError("Overlay owner readback mismatch")
 
 
 def noactivate_on_hit(root, widget, matches):
@@ -258,7 +262,21 @@ def show_noactivate(root):
         raise ctypes.WinError(ctypes.get_last_error())
 
 
-def set_passthrough(root, enabled):
+def repaint_overlay(window):
+    """Flush layout and paint every child of an owned overlay synchronously."""
+    window.update_idletasks()
+    if MACOS:
+        return
+    user, handle, _, _ = _native(window, flush=False)
+    user.RedrawWindow.argtypes = [wintypes.HWND, ctypes.c_void_p, wintypes.HRGN, wintypes.UINT]
+    user.RedrawWindow.restype = wintypes.BOOL
+    # INVALIDATE | ERASE | ALLCHILDREN | UPDATENOW
+    if not user.RedrawWindow(handle, None, None, 0x185):
+        raise ctypes.WinError(ctypes.get_last_error())
+    window.update_idletasks()
+
+
+def set_passthrough(root, enabled, *, stable_layer=False):
     if MACOS:
         from lulu_pet.macos import overlay_style
 
@@ -266,19 +284,35 @@ def set_passthrough(root, enabled):
         return
     user, handle, getter, setter = _native(root)
     style = getter(handle, -20)
-    mask = TRANSPARENT | NOACTIVATE
-    if enabled:
+    mask = TRANSPARENT | NOACTIVATE | LAYERED
+    if stable_layer:
+        wanted = style | LAYERED | NOACTIVATE
+        wanted = wanted | TRANSPARENT if enabled else wanted & ~TRANSPARENT
+    elif enabled:
         if not hasattr(root, "_lulu_original_input_style"):
             root._lulu_original_input_style = style & mask
-        wanted = style | mask | LAYERED
+        wanted = style | mask
     else:
         wanted = (style & ~mask) | getattr(root, "_lulu_original_input_style", style & mask)
-    ctypes.set_last_error(0)
-    if not setter(handle, -20, wanted) and ctypes.get_last_error():
-        raise ctypes.WinError(ctypes.get_last_error())
+    if style != wanted:
+        ctypes.set_last_error(0)
+        if not setter(handle, -20, wanted) and ctypes.get_last_error():
+            raise ctypes.WinError(ctypes.get_last_error())
+    if wanted & LAYERED and not style & LAYERED:
+        # Tk initialized windows that already use a color key or alpha.
+        # A newly layered, opaque card needs its own compositor attributes.
+        user.SetLayeredWindowAttributes.argtypes = [wintypes.HWND, wintypes.COLORREF,
+                                                   ctypes.c_ubyte, wintypes.DWORD]
+        user.SetLayeredWindowAttributes.restype = wintypes.BOOL
+        if not user.SetLayeredWindowAttributes(handle, 0, 255, 2):  # LWA_ALPHA
+            error = ctypes.get_last_error()
+            setter(handle, -20, style)
+            raise ctypes.WinError(error)
     user.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND, ctypes.c_int, ctypes.c_int,
                                   ctypes.c_int, ctypes.c_int, wintypes.UINT]
-    if not user.SetWindowPos(handle, 0, 0, 0, 0, 0, 0x37):
+    # Retain the existing painted surface when toggling hit testing alone.
+    flags = 0x17 if stable_layer else 0x37
+    if not user.SetWindowPos(handle, 0, 0, 0, 0, 0, flags):
         raise ctypes.WinError(ctypes.get_last_error())
     if getter(handle, -20) & mask != wanted & mask:
         raise OSError("Click-through style readback mismatch")

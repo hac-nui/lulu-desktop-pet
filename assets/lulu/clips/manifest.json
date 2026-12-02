@@ -53,25 +53,25 @@
       "frames": 18
     },
     "feed-open": {
-      "file": "feed-open-film-motion20.webp",
+      "file": "feed-open-motion22.webp",
       "frames": 48,
-      "pages": "feed-open-film-motion20-pages.zip",
-      "detail_file": "feed-open-film-motion20-2x.webp",
-      "detail_pages": "feed-open-film-motion20-2x-pages.zip"
+      "pages": "feed-open-motion22-pages.zip",
+      "detail_file": "feed-open-motion22-2x.webp",
+      "detail_pages": "feed-open-motion22-2x-pages.zip"
     },
     "feed-eat": {
-      "file": "feed-eat-film-motion20.webp",
+      "file": "feed-eat-motion22.webp",
       "frames": 72,
-      "pages": "feed-eat-film-motion20-pages.zip",
-      "detail_file": "feed-eat-film-motion20-2x.webp",
-      "detail_pages": "feed-eat-film-motion20-2x-pages.zip"
+      "pages": "feed-eat-motion22-pages.zip",
+      "detail_file": "feed-eat-motion22-2x.webp",
+      "detail_pages": "feed-eat-motion22-2x-pages.zip"
     },
     "feed-close": {
-      "file": "feed-close-film-motion20.webp",
+      "file": "feed-close-motion22.webp",
       "frames": 42,
-      "pages": "feed-close-film-motion20-pages.zip",
-      "detail_file": "feed-close-film-motion20-2x.webp",
-      "detail_pages": "feed-close-film-motion20-2x-pages.zip"
+      "pages": "feed-close-motion22-pages.zip",
+      "detail_file": "feed-close-motion22-2x.webp",
+      "detail_pages": "feed-close-motion22-2x-pages.zip"
     },
     "sleep-enter": {
       "file": "sleep-enter-r4-motion.webp",
@@ -411,39 +411,49 @@
       "fallback_file": "dance-sway-right-short.webp"
     },
     "rest-stretch": {
-      "file": "rest-stretch-motion7-habits.webp",
-      "frames": 90
+      "frames": 90,
+      "detail_file": "rest-stretch-motion24-2x.webp",
+      "detail_pages": "rest-stretch-motion24-2x-pages.zip",
+      "file": "rest-stretch-motion7-habits.webp"
     },
     "idle-shoulder": {
       "file": "idle-shoulder-motion18.webp",
-      "frames": 28
+      "frames": 28,
+      "detail_file": "idle-shoulder-motion22-2x.webp",
+      "detail_pages": "idle-shoulder-motion22-2x.zip"
     },
     "idle-cheek": {
       "file": "idle-cheek-motion18.webp",
-      "frames": 18
+      "frames": 18,
+      "detail_file": "idle-cheek-motion22-2x.webp",
+      "detail_pages": "idle-cheek-motion22-2x.zip"
     },
     "rest-look": {
       "file": "rest-look-r5.webp",
-      "frames": 36
+      "frames": 36,
+      "detail_file": "rest-look-motion22-2x.webp",
+      "detail_pages": "rest-look-motion22-2x-pages.zip"
     },
     "rest-cup-enter": {
-      "file": "rest-cup-enter-r4.webp",
+      "file": "rest-cup-enter-motion24.webp",
       "frames": 36,
-      "pages": "rest-cup-enter-r4-pages.zip",
-      "detail_file": "rest-cup-enter-r4-2x.webp",
-      "detail_pages": "rest-cup-enter-r4-2x-pages.zip"
+      "pages": "rest-cup-enter-motion24-pages.zip",
+      "detail_file": "rest-cup-enter-motion24-2x.webp",
+      "detail_pages": "rest-cup-enter-motion24-2x-pages.zip"
     },
     "rest-cup-hold": {
-      "file": "cup-hold-motion15.webp",
+      "file": "rest-cup-hold-motion24.webp",
       "frames": 48,
-      "pages": "cup-hold-motion15-pages.zip"
+      "pages": "rest-cup-hold-motion24-pages.zip",
+      "detail_file": "rest-cup-hold-motion24-2x.webp",
+      "detail_pages": "rest-cup-hold-motion24-2x-pages.zip"
     },
     "rest-cup-close": {
-      "file": "rest-cup-close-r4.webp",
+      "file": "rest-cup-close-motion24.webp",
       "frames": 27,
-      "pages": "rest-cup-close-r4-pages.zip",
-      "detail_file": "rest-cup-close-r4-2x.webp",
-      "detail_pages": "rest-cup-close-r4-2x-pages.zip"
+      "pages": "rest-cup-close-motion24-pages.zip",
+      "detail_file": "rest-cup-close-motion24-2x.webp",
+      "detail_pages": "rest-cup-close-motion24-2x-pages.zip"
     },
     "touch-relax-enter": {
       "file": "touch-relax-enter.webp",
@@ -487,24 +497,30 @@
       ]
     },
     "drink-thanks": {
-      "file": "drink-thanks-motion15.webp",
+      "file": "drink-thanks-motion24.webp",
       "frames": 42,
-      "pages": "drink-thanks-motion15-pages.zip"
+      "pages": "drink-thanks-motion24-pages.zip",
+      "detail_file": "drink-thanks-motion24-2x.webp",
+      "detail_pages": "drink-thanks-motion24-2x-pages.zip"
     },
     "drink-sip": {
-      "file": "drink-sip-motion15.webp",
+      "file": "drink-sip-motion24.webp",
       "frames": 90,
-      "fallback_file": "drink-sip.webp",
-      "pages": "drink-sip-motion15-pages.zip"
+      "fallback_file": "drink-sip-motion24-fallback.webp",
+      "pages": "drink-sip-motion24-pages.zip",
+      "detail_file": "drink-sip-motion24-2x.webp",
+      "detail_pages": "drink-sip-motion24-2x-pages.zip"
     },
     "nest-doze": {
       "file": "nest-doze.webp",
       "frames": 54
     },
     "story-cup-steady": {
-      "file": "story-cup-steady-motion16.webp",
+      "file": "story-cup-steady-motion24.webp",
       "frames": 72,
-      "pages": "story-cup-steady-motion16-pages.zip"
+      "pages": "story-cup-steady-motion24-pages.zip",
+      "detail_file": "story-cup-steady-motion24-2x.webp",
+      "detail_pages": "story-cup-steady-motion24-2x-pages.zip"
     },
     "brush": {
       "file": "pet-loop-repair-motion18.webp",
@@ -541,7 +557,9 @@
     },
     "idle-blink": {
       "file": "idle-blink.webp",
-      "frames": 9
+      "frames": 9,
+      "detail_file": "idle-blink-motion22-2x.webp",
+      "detail_pages": "idle-blink-motion22-2x.zip"
     },
     "mood-joins-0": {
       "file": "mood-joins-0-r4.webp",
@@ -2444,7 +2462,9 @@
     },
     "idle-look": {
       "file": "idle-look-single-motion7.webp",
-      "frames": 17
+      "frames": 17,
+      "detail_file": "idle-look-motion22-2x.webp",
+      "detail_pages": "idle-look-motion22-2x.zip"
     },
     "gait-left": {
       "file": "gait-left-r5.webp",
@@ -6787,16 +6807,22 @@
     },
     "expression-waiting": {
       "file": "expression-waiting.webp",
-      "frames": 72
+      "frames": 72,
+      "detail_file": "expression-waiting-motion22-2x.webp",
+      "detail_pages": "expression-waiting-motion22-2x.zip"
     },
     "notice-waiting": {
       "file": "notice-waiting-r4.webp",
-      "frames": 8
+      "frames": 8,
+      "detail_file": "notice-waiting-motion22-2x.webp",
+      "detail_pages": "notice-waiting-motion22-2x.zip"
     },
     "expression-crying": {
       "file": "expression-crying-motion7.webp",
       "frames": 72,
-      "fallback_file": "expression-crying.webp"
+      "fallback_file": "expression-crying.webp",
+      "detail_file": "expression-crying-motion22-2x.webp",
+      "detail_pages": "expression-crying-motion22-2x.zip"
     },
     "notice-crying": {
       "file": "notice-crying-r4.webp",
@@ -6804,7 +6830,9 @@
     },
     "expression-angry": {
       "file": "expression-angry.webp",
-      "frames": 72
+      "frames": 72,
+      "detail_file": "expression-angry-motion22-2x.webp",
+      "detail_pages": "expression-angry-motion22-2x.zip"
     },
     "notice-angry": {
       "file": "notice-angry-r4.webp",
@@ -6813,7 +6841,9 @@
     "expression-happy": {
       "file": "expression-happy-motion7.webp",
       "frames": 72,
-      "fallback_file": "expression-happy.webp"
+      "fallback_file": "expression-happy.webp",
+      "detail_file": "expression-happy-motion22-2x.webp",
+      "detail_pages": "expression-happy-motion22-2x.zip"
     },
     "notice-happy": {
       "file": "notice-happy.webp",
@@ -6821,7 +6851,9 @@
     },
     "expression-thinking": {
       "file": "expression-thinking.webp",
-      "frames": 72
+      "frames": 72,
+      "detail_file": "expression-thinking-motion22-2x.webp",
+      "detail_pages": "expression-thinking-motion22-2x.zip"
     },
     "notice-thinking": {
       "file": "notice-thinking.webp",
@@ -6830,7 +6862,9 @@
     "expression-talking": {
       "file": "expression-talking-r4.webp",
       "frames": 45,
-      "fallback_file": "expression-talking.webp"
+      "fallback_file": "expression-talking.webp",
+      "detail_file": "expression-talking-motion22-2x.webp",
+      "detail_pages": "expression-talking-motion22-2x.zip"
     },
     "notice-talking": {
       "file": "notice-talking-r4.webp",
@@ -6839,7 +6873,9 @@
     "expression-failed": {
       "file": "expression-failed-motion7.webp",
       "frames": 72,
-      "fallback_file": "expression-failed.webp"
+      "fallback_file": "expression-failed.webp",
+      "detail_file": "expression-failed-motion22-2x.webp",
+      "detail_pages": "expression-failed-motion22-2x.zip"
     },
     "notice-failed": {
       "file": "notice-failed.webp",
@@ -8744,7 +8780,9 @@
     "scan-blink": {
       "file": "scan-blink-single-motion7.webp",
       "frames": 153,
-      "pages": "scan-blink-single-motion7.zip"
+      "pages": "scan-blink-single-motion7.zip",
+      "detail_file": "scan-blink-motion22-2x.webp",
+      "detail_pages": "scan-blink-motion22-2x.zip"
     },
     "act-belly_peek": {
       "file": "act-belly_peek-film-motion20.webp",
@@ -11021,6 +11059,223 @@
       "frames": 180,
       "pages": "gemini-nuzzle-release-r4-pages.zip",
       "file": "gemini-nuzzle-release-r4.webp"
+    },
+    "ground-roll-left-look": {
+      "frames": 12,
+      "file": "ground-roll-left-look-motion23.webp",
+      "pages": "ground-roll-left-look-motion23-pages.zip",
+      "detail_file": "ground-roll-left-look-motion23-2x.webp",
+      "detail_pages": "ground-roll-left-look-motion23-2x-pages.zip"
+    },
+    "ground-roll-left-reach": {
+      "frames": 16,
+      "file": "ground-roll-left-reach-motion23.webp",
+      "pages": "ground-roll-left-reach-motion23-pages.zip",
+      "detail_file": "ground-roll-left-reach-motion23-2x.webp",
+      "detail_pages": "ground-roll-left-reach-motion23-2x-pages.zip"
+    },
+    "ground-roll-left-push": {
+      "frames": 10,
+      "file": "ground-roll-left-push-motion23.webp",
+      "pages": "ground-roll-left-push-motion23-pages.zip",
+      "detail_file": "ground-roll-left-push-motion23-2x.webp",
+      "detail_pages": "ground-roll-left-push-motion23-2x-pages.zip"
+    },
+    "ground-roll-left-rise": {
+      "frames": 20,
+      "file": "ground-roll-left-rise-motion23.webp",
+      "pages": "ground-roll-left-rise-motion23-pages.zip",
+      "detail_file": "ground-roll-left-rise-motion23-2x.webp",
+      "detail_pages": "ground-roll-left-rise-motion23-2x-pages.zip"
+    },
+    "ground-pass-left-look": {
+      "frames": 27,
+      "file": "ground-pass-left-look-motion23.webp",
+      "pages": "ground-pass-left-look-motion23-pages.zip",
+      "detail_file": "ground-pass-left-look-motion23-2x.webp",
+      "detail_pages": "ground-pass-left-look-motion23-2x-pages.zip"
+    },
+    "ground-pass-left-reach": {
+      "frames": 22,
+      "file": "ground-pass-left-reach-motion23.webp",
+      "pages": "ground-pass-left-reach-motion23-pages.zip",
+      "detail_file": "ground-pass-left-reach-motion23-2x.webp",
+      "detail_pages": "ground-pass-left-reach-motion23-2x-pages.zip"
+    },
+    "ground-pass-left-push": {
+      "frames": 18,
+      "file": "ground-pass-left-push-motion23.webp",
+      "pages": "ground-pass-left-push-motion23-pages.zip",
+      "detail_file": "ground-pass-left-push-motion23-2x.webp",
+      "detail_pages": "ground-pass-left-push-motion23-2x-pages.zip"
+    },
+    "ground-pass-left-rise": {
+      "frames": 27,
+      "file": "ground-pass-left-rise-motion23.webp",
+      "pages": "ground-pass-left-rise-motion23-pages.zip",
+      "detail_file": "ground-pass-left-rise-motion23-2x.webp",
+      "detail_pages": "ground-pass-left-rise-motion23-2x-pages.zip"
+    },
+    "ground-pass-left-wait": {
+      "frames": 54,
+      "file": "ground-pass-left-wait-motion23.webp",
+      "pages": "ground-pass-left-wait-motion23-pages.zip",
+      "detail_file": "ground-pass-left-wait-motion23-2x.webp",
+      "detail_pages": "ground-pass-left-wait-motion23-2x-pages.zip"
+    },
+    "ground-pass-left-receive": {
+      "frames": 34,
+      "file": "ground-pass-left-receive-motion23.webp",
+      "pages": "ground-pass-left-receive-motion23-pages.zip",
+      "detail_file": "ground-pass-left-receive-motion23-2x.webp",
+      "detail_pages": "ground-pass-left-receive-motion23-2x-pages.zip"
+    },
+    "ground-pass-left-ack": {
+      "frames": 40,
+      "file": "ground-pass-left-ack-motion23.webp",
+      "pages": "ground-pass-left-ack-motion23-pages.zip",
+      "detail_file": "ground-pass-left-ack-motion23-2x.webp",
+      "detail_pages": "ground-pass-left-ack-motion23-2x-pages.zip"
+    },
+    "ground-pass-left-stow": {
+      "frames": 17,
+      "file": "ground-pass-left-stow-motion23.webp",
+      "pages": "ground-pass-left-stow-motion23-pages.zip",
+      "detail_file": "ground-pass-left-stow-motion23-2x.webp",
+      "detail_pages": "ground-pass-left-stow-motion23-2x-pages.zip"
+    },
+    "ground-pass-left-retire": {
+      "frames": 17,
+      "file": "ground-pass-left-retire-motion23.webp",
+      "pages": "ground-pass-left-retire-motion23-pages.zip",
+      "detail_file": "ground-pass-left-retire-motion23-2x.webp",
+      "detail_pages": "ground-pass-left-retire-motion23-2x-pages.zip"
+    },
+    "ground-roll-right-look": {
+      "frames": 12,
+      "file": "ground-roll-right-look-motion23.webp",
+      "pages": "ground-roll-right-look-motion23-pages.zip",
+      "detail_file": "ground-roll-right-look-motion23-2x.webp",
+      "detail_pages": "ground-roll-right-look-motion23-2x-pages.zip"
+    },
+    "ground-roll-right-reach": {
+      "frames": 16,
+      "file": "ground-roll-right-reach-motion23.webp",
+      "pages": "ground-roll-right-reach-motion23-pages.zip",
+      "detail_file": "ground-roll-right-reach-motion23-2x.webp",
+      "detail_pages": "ground-roll-right-reach-motion23-2x-pages.zip"
+    },
+    "ground-roll-right-push": {
+      "frames": 10,
+      "file": "ground-roll-right-push-motion23.webp",
+      "pages": "ground-roll-right-push-motion23-pages.zip",
+      "detail_file": "ground-roll-right-push-motion23-2x.webp",
+      "detail_pages": "ground-roll-right-push-motion23-2x-pages.zip"
+    },
+    "ground-roll-right-rise": {
+      "frames": 20,
+      "file": "ground-roll-right-rise-motion23.webp",
+      "pages": "ground-roll-right-rise-motion23-pages.zip",
+      "detail_file": "ground-roll-right-rise-motion23-2x.webp",
+      "detail_pages": "ground-roll-right-rise-motion23-2x-pages.zip"
+    },
+    "ground-pass-right-look": {
+      "frames": 27,
+      "file": "ground-pass-right-look-motion23.webp",
+      "pages": "ground-pass-right-look-motion23-pages.zip",
+      "detail_file": "ground-pass-right-look-motion23-2x.webp",
+      "detail_pages": "ground-pass-right-look-motion23-2x-pages.zip"
+    },
+    "ground-pass-right-reach": {
+      "frames": 22,
+      "file": "ground-pass-right-reach-motion23.webp",
+      "pages": "ground-pass-right-reach-motion23-pages.zip",
+      "detail_file": "ground-pass-right-reach-motion23-2x.webp",
+      "detail_pages": "ground-pass-right-reach-motion23-2x-pages.zip"
+    },
+    "ground-pass-right-push": {
+      "frames": 18,
+      "file": "ground-pass-right-push-motion23.webp",
+      "pages": "ground-pass-right-push-motion23-pages.zip",
+      "detail_file": "ground-pass-right-push-motion23-2x.webp",
+      "detail_pages": "ground-pass-right-push-motion23-2x-pages.zip"
+    },
+    "ground-pass-right-rise": {
+      "frames": 27,
+      "file": "ground-pass-right-rise-motion23.webp",
+      "pages": "ground-pass-right-rise-motion23-pages.zip",
+      "detail_file": "ground-pass-right-rise-motion23-2x.webp",
+      "detail_pages": "ground-pass-right-rise-motion23-2x-pages.zip"
+    },
+    "ground-pass-right-wait": {
+      "frames": 54,
+      "file": "ground-pass-right-wait-motion23.webp",
+      "pages": "ground-pass-right-wait-motion23-pages.zip",
+      "detail_file": "ground-pass-right-wait-motion23-2x.webp",
+      "detail_pages": "ground-pass-right-wait-motion23-2x-pages.zip"
+    },
+    "ground-pass-right-receive": {
+      "frames": 34,
+      "file": "ground-pass-right-receive-motion23.webp",
+      "pages": "ground-pass-right-receive-motion23-pages.zip",
+      "detail_file": "ground-pass-right-receive-motion23-2x.webp",
+      "detail_pages": "ground-pass-right-receive-motion23-2x-pages.zip"
+    },
+    "ground-pass-right-ack": {
+      "frames": 40,
+      "file": "ground-pass-right-ack-motion23.webp",
+      "pages": "ground-pass-right-ack-motion23-pages.zip",
+      "detail_file": "ground-pass-right-ack-motion23-2x.webp",
+      "detail_pages": "ground-pass-right-ack-motion23-2x-pages.zip"
+    },
+    "ground-pass-right-stow": {
+      "frames": 17,
+      "file": "ground-pass-right-stow-motion23.webp",
+      "pages": "ground-pass-right-stow-motion23-pages.zip",
+      "detail_file": "ground-pass-right-stow-motion23-2x.webp",
+      "detail_pages": "ground-pass-right-stow-motion23-2x-pages.zip"
+    },
+    "ground-pass-right-retire": {
+      "frames": 17,
+      "file": "ground-pass-right-retire-motion23.webp",
+      "pages": "ground-pass-right-retire-motion23-pages.zip",
+      "detail_file": "ground-pass-right-retire-motion23-2x.webp",
+      "detail_pages": "ground-pass-right-retire-motion23-2x-pages.zip"
+    },
+    "recovery-game-release": {
+      "frames": 16,
+      "file": "recovery-game-release-motion23.webp",
+      "pages": "recovery-game-release-motion23-pages.zip",
+      "detail_file": "recovery-game-release-motion23-2x.webp",
+      "detail_pages": "recovery-game-release-motion23-2x-pages.zip"
+    },
+    "ground-pass-left-catch": {
+      "frames": 6,
+      "file": "ground-pass-left-catch-motion23.webp",
+      "pages": "ground-pass-left-catch-motion23-pages.zip",
+      "detail_file": "ground-pass-left-catch-motion23-2x.webp",
+      "detail_pages": "ground-pass-left-catch-motion23-2x-pages.zip"
+    },
+    "ground-pass-left-steady": {
+      "frames": 48,
+      "file": "ground-pass-left-steady-motion23.webp",
+      "pages": "ground-pass-left-steady-motion23-pages.zip",
+      "detail_file": "ground-pass-left-steady-motion23-2x.webp",
+      "detail_pages": "ground-pass-left-steady-motion23-2x-pages.zip"
+    },
+    "ground-pass-right-catch": {
+      "frames": 6,
+      "file": "ground-pass-right-catch-motion23.webp",
+      "pages": "ground-pass-right-catch-motion23-pages.zip",
+      "detail_file": "ground-pass-right-catch-motion23-2x.webp",
+      "detail_pages": "ground-pass-right-catch-motion23-2x-pages.zip"
+    },
+    "ground-pass-right-steady": {
+      "frames": 48,
+      "file": "ground-pass-right-steady-motion23.webp",
+      "pages": "ground-pass-right-steady-motion23-pages.zip",
+      "detail_file": "ground-pass-right-steady-motion23-2x.webp",
+      "detail_pages": "ground-pass-right-steady-motion23-2x-pages.zip"
     }
   }
 }

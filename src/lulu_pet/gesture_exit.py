@@ -69,8 +69,19 @@ def interrupted_brush_segments(library, token):
     return min((normal,back),key=lambda path:sum(abs(b-a) for _,a,b in path))
 
 
+def recovery_offer_segments(library, index):
+    segments = [("recovery-offer", index, library.count("recovery-offer") - 1)]
+    for name in ("recovery-game-release", "recovery-release"):
+        if library.count(name):
+            segments.append((name, 0, library.count(name) - 1))
+            break
+    return segments
+
+
 def gesture_exit(library, previous, token, upcoming, now, first_pose):
-    if not token or previous==upcoming or upcoming in {"land","brush-exit","recovery-ready"}:
+    if not token or previous == upcoming or upcoming in {"land", "brush-exit", "recovery-ready", "recovery-tracking"}:
+        return None
+    if upcoming == "fetch" and previous in {"recovery-ready", "recovery-tracking"}:
         return None
     name,index=token
     last=library.count(name)-1
@@ -133,10 +144,9 @@ def gesture_exit(library, previous, token, upcoming, now, first_pose):
         segments = [(name, index, 0 if name == "rest-look" or index < last / 2 else last)]
     elif name in {"wake", "work-nap-wake"}:
         segments = [(name, index, last)]
-    elif name == "recovery-offer" and library.count("recovery-release"):
-        segments = [(name, index, last),
-                    ("recovery-release", 0, library.count("recovery-release") - 1)]
-    elif name == "recovery-release":
+    elif name == "recovery-offer":
+        segments = recovery_offer_segments(library, index)
+    elif name in {"recovery-release", "recovery-game-release"}:
         segments = [(name, index, last)]
     elif name.startswith("notice-") and not upcoming.startswith("expression-"):
         segments = [(name, index, 0)]

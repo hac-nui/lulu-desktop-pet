@@ -36,7 +36,7 @@ class GroundWindowTests(unittest.TestCase):
                 break
         self.assertEqual(game.phase, GroundPhase.WAIT)
         with patch("lulu_pet.pet_window.time.monotonic", return_value=now + 0.01):
-            self.window._start_fetch("roll")
+            self.window._start_fetch("pass")
             point = game.ball_position
             side = toy.image.width()
             toy._press(SimpleNamespace(x=side // 2, y=side // 2, x_root=point.x, y_root=point.y))

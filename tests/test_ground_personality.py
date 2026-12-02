@@ -24,21 +24,22 @@ class GroundPersonalityTests(unittest.TestCase):
         now = self.until(game, GroundPhase.ACKNOWLEDGE, now+0.1)
         position, angle = game.ball_position, game.body.angle
         seen = []
-        for tick in range(360):
+        for tick in range(155):
             at = now + tick/120
             game.advance(at, game.origin)
             seen.append(game.presentation(at))
             self.assertEqual(game.ball_position, position)
             self.assertEqual(game.body.angle, angle)
-        self.assertIn(("ground-right-look", 0), seen)
+        self.assertTrue(all(name == "ground-pass-right-ack" for name, _ in seen))
+        self.assertGreater(len({age for _, age in seen}), 30)
         self.assertEqual(game.round_index, 1)
-        self.assertIsNotNone(self.until(game, GroundPhase.PUSH, now+3))
+        self.assertIsNotNone(self.until(game, GroundPhase.PUSH, now+155/120))
 
     def test_wait_gaze_returns_to_user_and_tap_continues_current_look_pose(self):
         game = self.make()
         now = self.until(game, GroundPhase.WAIT)
         before = game.presentation(now+2.3)
-        self.assertEqual(before, ("ground-right-look", 0))
+        self.assertEqual(before[0], "ground-pass-right-wait")
         game.tap(now+2.3)
         self.assertEqual(game.presentation(now+2.3), before)
         self.assertEqual(game.phase, GroundPhase.BACK)

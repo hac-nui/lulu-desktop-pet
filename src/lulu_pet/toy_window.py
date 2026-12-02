@@ -12,7 +12,8 @@ from lulu_pet.movement import Point
 from lulu_pet.frame_pacing import InteractionTimer
 from lulu_pet.session_presence import desktop_available
 from lulu_pet.window_styles import (
-    bind_context_menu, forward_overlay_close, native_mouse_state, noactivate_mover, overlay_background, sprite_label,
+    MACOS, bind_context_menu, forward_overlay_close, native_mouse_state, noactivate_mover, overlay_background,
+    own_overlay_window, repaint_overlay, set_noactivate, set_passthrough, sprite_label,
 )
 
 
@@ -25,7 +26,8 @@ class ToyWindow:
     def __init__(self, root: tk.Tk, image: tk.PhotoImage, color: str,
                  on_grab: Callable[[Point], bool], on_drag: Callable[[Point], None],
                  on_release: Callable[[Point], None], on_cancel: Callable[[], None],
-                 rotation_frames: list | None = None, *, free_drag: bool = False) -> None:
+                 rotation_frames: list | None = None, *, free_drag: bool = False,
+                 on_drag_cancel: Callable[[], None] | None = None, owned: bool = False) -> None:
         self.window = tk.Toplevel(root)
         forward_overlay_close(self.window, root)
         self.window.withdraw()
@@ -39,6 +41,8 @@ class ToyWindow:
         self.label.pack()
         self.on_grab, self.on_drag, self.on_release = on_grab, on_drag, on_release
         self.on_cancel = on_cancel
+        self.on_drag_cancel = on_drag_cancel or on_cancel
+        self.owned = owned
         self.free_drag = free_drag
         self.visible = False
         self.dragging = False
@@ -58,6 +62,8 @@ class ToyWindow:
         self.retiring = False
         self.retire_job = None
         self.opacity = 1.0
+        self.shadow = None
+        self.shadow_center = None
         self.label.bind("<ButtonPress-1>", self._press)
         self.label.bind("<B1-Motion>", self._drag)
         self.label.bind("<ButtonRelease-1>", self._release)
@@ -65,9 +71,11 @@ class ToyWindow:
         self.window.bind("<Escape>", lambda event: on_cancel())
         self.window.bind("<Unmap>", self._unmap)
 
-    def show(self, center: Point, angle: float = 0.0, opacity: float = 1.0) -> None:
+    def show(self, center: Point, angle: float = 0.0, opacity: float = 1.0, *, floor: int | None = None) -> None:
         image = self.rotation_frames[round(angle / (2 * pi) * len(self.rotation_frames)) % len(self.rotation_frames)]
         self._show(center, image, opacity)
+        contact = Point(center.x, floor) if floor is not None and opacity >= .98 else None
+        self._show_shadow(contact)
 
     def _show(self, center: Point, image: tk.PhotoImage, opacity: float) -> None:
         if self.closed or self._dismiss_job is not None:
@@ -84,14 +92,24 @@ class ToyWindow:
             self.label.configure(image=image)
         self._place(center, immediate=self.dragging)
         if not self.visible and self.window.master.state() != "withdrawn":
-            if self.free_drag:
-                try:
+            try:
+                if self.owned:
+                    own_overlay_window(self.window, self.window.master)
+                if self.free_drag:
                     self._move_native = noactivate_mover(self.window)
-                except OSError:
-                    LOGGER.exception("Could not show the orange without activating it")
-                    self.on_cancel()
-                    return
-            self.window.deiconify()
+                elif self.owned:
+                    set_noactivate(self.window)
+                if not MACOS:
+                    # The layered wrapper may map before its Tk label has painted.
+                    self.window.attributes("-alpha", 0.0)
+                self.window.deiconify()
+                repaint_overlay(self.window)
+                if not MACOS:
+                    self.window.attributes("-alpha", self.opacity)
+            except OSError:
+                LOGGER.exception("Could not show the orange without activating it")
+                self.on_cancel()
+                return
             self.visible = True
 
     def hide(self) -> None:
@@ -101,6 +119,7 @@ class ToyWindow:
             self.window.after_cancel(self.retire_job)
             self.retire_job = None
         self.retiring = False
+        self._show_shadow(None)
         self._clear_drag()
         self.visible = False
         if self._dismiss_job is not None:
@@ -119,6 +138,7 @@ class ToyWindow:
         if self.retiring:
             return
         self._clear_drag()
+        self._show_shadow(None)
         self.retiring = True
         start = self.opacity
         started_at = perf_counter()
@@ -144,7 +164,53 @@ class ToyWindow:
             if self._dismiss_job is not None:
                 self._finish_hiding()
             self.closed = True
+            if self.shadow is not None:
+                self.shadow.destroy()
+                self.shadow = None
             self.window.destroy()
+
+    def _show_shadow(self, center: Point | None) -> None:
+        if not self.owned or not self.visible:
+            center = None
+        if center == self.shadow_center:
+            return
+        if center is None:
+            self.shadow.withdraw()
+            self.shadow_center = None
+            return
+        # This separate, click-through surface lets the ball's own hit mask
+        # remain just the fruit even when its contact shadow extends below it.
+        if self.shadow is None:
+            from PIL import Image, ImageDraw, ImageTk
+            from lulu_pet.window_styles import MACOS
+
+            color = "#f7fbff"
+            width, height = max(5, round(self.image.width() * .57)), max(3, round(self.image.width() * .095))
+            shadow = tk.Toplevel(self.window.master)
+            shadow.withdraw()
+            shadow.title("橘子落地影")
+            shadow.overrideredirect(True)
+            shadow.attributes("-topmost", True)
+            shadow.attributes("-alpha", .42)
+            background = overlay_background(shadow, color)
+            image = Image.new("RGBA" if MACOS else "RGB", (width, height), (0, 0, 0, 0) if MACOS else color)
+            ImageDraw.Draw(image).ellipse((0, 0, width - 1, height - 1), fill="#50483c")
+            self.shadow_photo = ImageTk.PhotoImage(image, master=shadow)
+            sprite_label(shadow, image=self.shadow_photo, bg=background, bd=0, highlightthickness=0).pack()
+            try:
+                own_overlay_window(shadow, self.window.master)
+                set_passthrough(shadow, True)
+            except OSError:
+                shadow.destroy()
+                LOGGER.exception("Could not show an orange contact shadow")
+                return
+            self.shadow = shadow
+        width, height = self.shadow_photo.width(), self.shadow_photo.height()
+        self.shadow.geometry(f"{width}x{height}+{center.x - width // 2}+{center.y - height // 2}")
+        if self.shadow_center is None:
+            self.shadow.deiconify()
+            self.shadow.lower(self.window)
+        self.shadow_center = center
 
     def follow_drag(self, center: Point) -> None:
         if self.free_drag and self.dragging and self.visible:
@@ -170,7 +236,8 @@ class ToyWindow:
             # while the physical button is down can replay a press into the app below.
             native = native_mouse_state()
             if native is None:
-                self._finish_drag(self._gesture)
+                # A delivered Tk press can still use its implicit capture if
+                # the system-wide pointer sample is temporarily unavailable.
                 return
             self._drag_foreground = native.foreground
             self._native_capture = native.capture
@@ -190,7 +257,7 @@ class ToyWindow:
             # left. Moving back there briefly uncovers the current hotspot.
             state = native_mouse_state()
             if (state is None or not state.primary_down or state.capture != self._native_capture
-                    or state.foreground != self._drag_foreground):
+                    or self._foreground_changed(state.foreground)):
                 return
             point = state.point
         if self._dismiss_job is not None:
@@ -223,7 +290,8 @@ class ToyWindow:
             return
         self._drag_job = None
         native = native_mouse_state()
-        if native is None or native.foreground != self._drag_foreground or self.label.grab_current() is not None:
+        if (native is None or self._foreground_changed(native.foreground)
+                or self.label.grab_current() is not None):
             self._finish_drag(gesture)
             return
         if native.primary_down:
@@ -245,6 +313,13 @@ class ToyWindow:
             self._first_button_up = native.point
         self._schedule_drag_poll(gesture)
 
+    def _foreground_changed(self, foreground: int) -> bool:
+        if not foreground:
+            return False
+        if not self._drag_foreground:
+            self._drag_foreground = foreground
+        return foreground != self._drag_foreground
+
     def _unmap(self, event: tk.Event) -> None:
         if event.widget is self.window:
             if self._dismiss_job is not None:
@@ -255,10 +330,10 @@ class ToyWindow:
         if not self.dragging or gesture != self._gesture:
             return
         self._clear_drag()
+        self._native_capture = None
         if point is None:
-            self.on_cancel()
+            self.on_drag_cancel()
         else:
-            self._native_capture = None
             self.on_release(point)
 
     def _clear_drag(self) -> None:

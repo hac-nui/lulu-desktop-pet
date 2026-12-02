@@ -40,31 +40,45 @@ class DesktopWindowV3Tests(unittest.TestCase):
                                y_root=round(self.window.label.winfo_rooty()+y*self.window.render_scale))
 
     def test_all_sizes_keep_proportional_rendering_hit_testing_and_toy(self):
-        for percent in (60,100,140):
+        for attempt, percent in enumerate((60, 100, 140)):
             with self.subTest(percent=percent):
-                self.window._apply_desktop_options(percent,"main",True,False)
+                now = 100 + attempt * 30
+                with patch("lulu_pet.pet_window.time.monotonic", return_value=now - 2):
+                    self.window._apply_desktop_options(percent,"main",True,False)
+                    self.window._show_current_frame()
                 self.root.update_idletasks()
                 self.assertEqual(self.window.display_frame.width(),round(192*percent/100))
                 self.assertEqual(self.window.display_frame.height(),round(208*percent/100))
-                with patch("lulu_pet.pet_window.time.monotonic",return_value=100):
+                with patch("lulu_pet.pet_window.time.monotonic",return_value=now):
                     event=self.event(60,145)
                     self.window._on_press(event)
                     self.window._on_release(event)
                 self.assertEqual(self.window.companion.action,Action.FEED)
                 self.window.companion=replace(self.window.companion,action=Action.NONE,feed_available_at=0)
-                with patch("lulu_pet.pet_window.time.monotonic",return_value=110):self.window._start_fetch()
+                with patch("lulu_pet.pet_window.time.monotonic", return_value=now + 10):
+                    self.window._start_fetch()
+                for frame in range(1, 80):
+                    if not self.window.pending_fetch:
+                        break
+                    with patch("lulu_pet.pet_window.time.monotonic", return_value=now + 10 + frame / 30):
+                        self.window._show_current_frame()
+                        self.window._advance_state()
+                        self.root.after_cancel(self.window.state_job)
                 game=self.window.fetch_game
-                game.advance(111.4,game.origin)
-                expected=Point(round(self.window.label.winfo_rootx()+96*self.window.render_scale),
-                               round(self.window.label.winfo_rooty()+130*self.window.render_scale))
+                self.assertIsNotNone(game)
+                game.advance(now + 13, game.origin)
+                x, y = game.recovery["offer"][-1] if game.recovery else (96, 130)
+                expected=Point(round(self.window.label.winfo_rootx()+x*self.window.render_scale),
+                               round(self.window.label.winfo_rooty()+y*self.window.render_scale))
                 self.assertEqual(game.ball_position,expected)
                 self.assertEqual(self.window.toy_window.image.width(),round(48*percent/100))
                 side=self.window.toy_window.image.width()
-                with patch("lulu_pet.pet_window.time.monotonic",return_value=111.5):
+                with patch("lulu_pet.pet_window.time.monotonic",return_value=now + 13.1):
                     self.window.toy_window._press(SimpleNamespace(x=side//2,y=side//2,
                                           x_root=game.ball_position.x,y_root=game.ball_position.y))
                 self.assertEqual(game.phase,FetchPhase.DRAGGING)
-                self.window._cancel_fetch(restore=False)
+                with patch("lulu_pet.pet_window.time.monotonic", return_value=now + 14):
+                    self.window._cancel_fetch(restore=False)
 
     def test_negative_monitor_move_is_absolute_and_unplug_recovers(self):
         self.window._apply_desktop_options(100,"left",True,False)

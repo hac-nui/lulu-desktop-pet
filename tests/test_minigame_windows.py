@@ -5,6 +5,7 @@ from unittest.mock import patch
 import test_life_controller as reminder_tests
 import test_orange_relay_window as orange_tests
 from lulu_pet.fetch_game import FetchPhase
+from lulu_pet.companion import sleep
 from lulu_pet.minigames import RhythmPhase
 from lulu_pet.movement import Point
 from lulu_pet.window_styles import NOACTIVATE, TRANSPARENT, NativeMouseState
@@ -47,8 +48,10 @@ class MinigameWindowTests(unittest.TestCase):
         self.open_game("橘子投篮 · 三投", 100.0)
         hoop_window = self.window.hoop_window.window
         card = self.window.game_card
+        card_geometry = card.window.winfo_geometry()
         self.assertEqual(overlay_input_style(hoop_window) & (TRANSPARENT | NOACTIVATE), TRANSPARENT | NOACTIVATE)
-        self.assertTrue(overlay_input_style(card.window) & TRANSPARENT)
+        self.assertFalse(overlay_input_style(card.window) & TRANSPARENT)
+        self.assertEqual([button.cget("text") for button in card.controls.winfo_children()], ["结束"])
         basket = self.window.basket_game
         game = self.window.fetch_game
         toy = self.window.toy_window
@@ -70,6 +73,9 @@ class MinigameWindowTests(unittest.TestCase):
             with patch("lulu_pet.pet_window.time.monotonic", return_value=now + 0.4):
                 toy._release(end)
             self.assertEqual(game.phase, FetchPhase.FLIGHT)
+            self.advance_game(now + 0.4)
+            self.assertTrue(overlay_input_style(card.window) & TRANSPARENT)
+            self.assertEqual(card.window.winfo_geometry(), card_geometry)
             now += 0.4
             for _ in range(1800):
                 now += 1 / 60
@@ -83,13 +89,63 @@ class MinigameWindowTests(unittest.TestCase):
         self.assertEqual((basket.shots, basket.score), (3, 2))
         self.assertIsNone(self.window.fetch_game)
         self.assertFalse(overlay_input_style(card.window) & TRANSPARENT)
+        self.assertEqual(card.window.winfo_geometry(), card_geometry)
         buttons = {button.cget("text"): button for button in card.controls.winfo_children()}
         with patch("lulu_pet.pet_window.time.monotonic", return_value=now + 1):
             buttons["再来一局"].invoke()
         self.assertEqual(self.window.basket_game.shots, 0)
+        self.assertFalse(self.window.pending_fetch)
         self.window._on_close(None)
         self.assertFalse(self.window.game_busy)
         self.assertFalse(self.window.closed)
+
+    def test_basket_tap_keeps_the_shot_and_the_grab_position(self):
+        self.open_game("橘子投篮 · 三投", 100.0)
+        game = self.window.fetch_game
+        center = game.ball_position
+        game.grab(100.1, center)
+        game.release(100.2, Point(center.x, center.y + 2))
+        self.assertEqual(game.phase, FetchPhase.READY)
+        self.assertEqual(game.ball_position, center)
+        self.assertEqual(game.basket.shots, 0)
+
+    def test_pending_basket_shows_what_is_happening_and_can_be_cancelled(self):
+        self.window.companion = sleep(self.window.companion, 98.0)
+        self.open_game("橘子投篮 · 三投", 100.0)
+        self.assertTrue(self.window.pending_fetch)
+        self.assertIsNone(self.window.fetch_game)
+        self.assertEqual(self.window.game_card.heading.cget("text"), "噜噜在准备")
+        menu = self.window.games_menu
+        self.window._sync_games_menu()
+        self.assertEqual(menu.entrycget(3, "state"), "disabled")
+        self.assertIn("准备中", menu.entrycget(3, "label"))
+        self.assertEqual(menu.entrycget(self.window.cancel_fetch_index, "state"), "normal")
+        menu.invoke(self.window.cancel_fetch_index)
+        self.assertFalse(self.window.pending_fetch)
+        self.assertIsNone(self.window.game_card)
+
+    def test_pending_basket_card_is_destroyed_when_another_interaction_wins(self):
+        for interaction in (self.window._pat_from_menu, self.window._highfive_from_menu):
+            with self.subTest(interaction=interaction.__name__):
+                self.window.companion = sleep(self.window.companion, 98.0)
+                self.open_game("橘子投篮 · 三投", 100.0)
+                card = self.window.game_card.window
+                with patch("lulu_pet.pet_window.time.monotonic", return_value=100.1):
+                    interaction()
+                self.assertFalse(self.window.pending_fetch)
+                self.assertIsNone(self.window.game_card)
+                self.assertFalse(card.winfo_exists())
+                cancel = self.window.cancel_fetch_index
+                self.assertEqual(self.window.games_menu.entrycget(cancel, "state"), "disabled")
+                with patch("lulu_pet.pet_window.time.monotonic", return_value=105.0):
+                    self.window._advance_state()
+                self.assertFalse(self.window.game_busy)
+                self.assertIsNone(self.window.game_card)
+                self.open_game("橘子投篮 · 三投", 106.0)
+                self.assertTrue(self.window.pending_fetch or self.window.game_busy)
+                self.window.games_menu.invoke(cancel)
+                self.assertFalse(self.window.pending_fetch or self.window.game_busy)
+                self.assertIsNone(self.window.game_card)
 
     def test_rhythm_uses_rendered_palm_and_can_retry_or_cancel(self):
         self.open_game("节奏击掌", 100.0)

@@ -11,7 +11,7 @@ import pymunk
 
 from lulu_pet.movement import Motion, Point, WALK_SPEED, distance, ease_toward, is_near
 from lulu_pet.displays import Rect
-from lulu_pet.ground_geometry import GROUND_Y, ORANGE_RADIUS
+from lulu_pet.ground_geometry import GROUND_Y, ORANGE_RADIUS, PUSH_START, ROLL_PUSH_TRAVEL
 from lulu_pet.minigames import BasketGame
 
 
@@ -134,6 +134,9 @@ class FetchGame:
         self.bounds = bounds
         self.round_index = 0
         self.relay_pending = False
+        self.drag_start = Point(0, 0)
+        self.tracking_at = now
+        self.roll_lower_from = None
         self.drag_origin = Point(0, 0)
         self.drag_distance = 0.0
         self.started_at = now
@@ -157,8 +160,10 @@ class FetchGame:
         self.space.damping = 0.65
         self.space.sleep_time_threshold = 0.4
         self.body = pymunk.Body(1, pymunk.moment_for_circle(1, 0, self.radius))
-        initial = self.bounds.clamp(offered_from or Point(round(origin.x+client_offset.x+96*scale),
-                                                          round(origin.y+client_offset.y+130*scale)),self.radius)
+        offer_track = recovery.get("offer") if recovery else None
+        hand_x, hand_y = offer_track[-1] if offer_track else (96, 130)
+        initial = self.bounds.clamp(offered_from or Point(round(origin.x + client_offset.x + hand_x * scale),
+                                                          round(origin.y + client_offset.y + hand_y * scale)), self.radius)
         if mode == "roll":
             initial = self._setup_roll(roll_direction)
         self.initial_ball = initial
@@ -186,7 +191,7 @@ class FetchGame:
             left = max(left, self.pet_area.x + paw_offset)
             right = min(right, self.pet_area.right - self.pet_size[0] + paw_offset)
         self.roll_left, self.roll_right = left, max(left, right)
-        starts = {-1: round(actor_x + 16 * self.scale), 1: round(actor_x + 180 * self.scale)}
+        starts = {side: round(actor_x + x * self.scale) for side, x in PUSH_START.items()}
         room = {-1: starts[-1] - self.roll_left, 1: self.roll_right - starts[1]}
         for side, start in starts.items():
             if not self.roll_left <= start <= self.roll_right:
@@ -206,13 +211,13 @@ class FetchGame:
         return max(self.roll_left, min(self.roll_right, x))
 
     def roll_presentation(self):
-        timing = {FetchPhase.ROLL_LOOK: ("look", 17), FetchPhase.ROLL_REACH: ("reach", 23),
-                  FetchPhase.ROLL_PUSH: ("push", 11), FetchPhase.FLIGHT: ("rise", 23)}
+        timing = {FetchPhase.ROLL_LOOK: ("look", 11), FetchPhase.ROLL_REACH: ("reach", 15),
+                  FetchPhase.ROLL_PUSH: ("push", 9), FetchPhase.FLIGHT: ("rise", 19)}
         if self.phase not in timing or (self.phase == FetchPhase.FLIGHT and not self.roll_auto):
             return None
         name, frames = timing[self.phase]
         side = "right" if self.roll_direction > 0 else "left"
-        return f"ground-{side}-{name}", max(0, min(self.last_at - self.phase_at, frames / 30))
+        return f"ground-roll-{side}-{name}", max(0, min(self.last_at - self.phase_at, frames / 30))
 
     @property
     def active(self) -> bool:
@@ -357,6 +362,16 @@ class FetchGame:
         self.body.angle += (x - self.body.position.x) / self.radius
         self.body.position = x, self.roll_y
 
+    def _lower_held_orange(self, now):
+        if self.roll_lower_from is None:
+            return
+        started, y = self.roll_lower_from
+        progress = min(1.0, max(0.0, (now - started) / .22))
+        blend = progress * progress * (3 - 2 * progress)
+        self.body.position = self.body.position.x, y + (self.roll_y - y) * blend
+        if progress == 1:
+            self.roll_lower_from = None
+
     def _step_roll(self, dt):
         self.accumulator += dt
         while self.accumulator + 1e-9 >= self.fixed_step and self.body.velocity.x:
@@ -377,20 +392,20 @@ class FetchGame:
         self._reserve_recovery(now)
 
     def _advance_roll(self, now, pet, age, dt):
-        if self.phase == FetchPhase.ROLL_LOOK and age >= .6:
+        if self.phase == FetchPhase.ROLL_LOOK and age >= 12 / 30:
             self._enter(FetchPhase.ROLL_REACH, now)
-        elif self.phase == FetchPhase.ROLL_REACH and age >= .8:
+        elif self.phase == FetchPhase.ROLL_REACH and age >= 16 / 30:
             self._enter(FetchPhase.ROLL_PUSH, now)
         elif self.phase == FetchPhase.ROLL_PUSH:
-            t = min(1.0, age / .4)
-            touch_travel = min((8 if self.roll_direction > 0 else 16) * self.scale, self.roll_distance / 4)
-            self._move_rolling_ball(self.roll_start + self.roll_direction * touch_travel * t * t * (3 - 2 * t))
-            if t == 1:
+            t = min(1.0, age / (9 / 30))
+            touch_travel = min(ROLL_PUSH_TRAVEL * self.scale, self.roll_distance / 4)
+            self._move_rolling_ball(self.roll_start + self.roll_direction * touch_travel * t)
+            if age >= 10 / 30:
                 speed = sqrt(2 * ROLL_DECELERATION * self.scale * (self.roll_distance - touch_travel))
                 self._start_roll(now, self.roll_direction * speed, automatic=True)
         elif self.phase in {FetchPhase.FLIGHT, FetchPhase.CHASE}:
             self._step_roll(dt)
-            if self.phase == FetchPhase.FLIGHT and age >= (.8 if self.roll_auto else .25):
+            if self.phase == FetchPhase.FLIGHT and age >= (20 / 30 if self.roll_auto else .25):
                 self._enter(FetchPhase.CHASE, now)
             elif self.phase == FetchPhase.CHASE:
                 if self.speed or pet != self.target:
@@ -422,7 +437,11 @@ class FetchGame:
                                FetchPhase.ROLL_LOOK, FetchPhase.ROLL_REACH, FetchPhase.ROLL_PUSH}:
             return
         ball = self.ball_position
+        self.drag_start = ball
+        self.tracking_at = now
         self.body.position = ball.x, ball.y
+        if self.mode == "roll":
+            self.roll_lower_from = (now, ball.y) if ball.y != self.roll_y else None
         self.drag_origin, self.drag_distance = point, 0.0
         self.drag_offset = Point(point.x - ball.x, point.y - ball.y)
         self.samples = [(now, point)]
@@ -436,6 +455,7 @@ class FetchGame:
             return
         if self.mode == "roll":
             self._move_rolling_ball(point.x - self.drag_offset.x)
+            self._lower_held_orange(now)
         else:
             center = self.bounds.clamp(Point(point.x-self.drag_offset.x,point.y-self.drag_offset.y),self.radius)
             self.body.position = center.x, center.y
@@ -446,10 +466,14 @@ class FetchGame:
     def release(self, now: float, point: Point) -> None:
         if self.phase != FetchPhase.DRAGGING:
             return
-        if self.basket is not None and not self.basket.throw():
-            return
         self.drag(now, point)
         self.hold_deadline = None
+        if self.basket is not None:
+            if self.drag_distance < 6 * self.scale:
+                self.abort_drag(now)
+                return
+            if not self.basket.throw():
+                return
         if self.relay_pending:
             self.relay_pending = False
             if self.drag_distance < 6 * self.scale:
@@ -481,6 +505,13 @@ class FetchGame:
                 near_left, near_right = self.bounds.left, self.bounds.right
             vx = (-260 if self.body.position.x > (near_left + near_right) / 2 else 260) * self.scale
             vy = -210*self.scale
+        if self.basket is not None:
+            hoop = self.basket.hoop
+            x, y = self.body.position
+            if y < hoop.y and abs(x - hoop.x) + BALL_VISIBLE_RADIUS * self.scale < hoop.width / 2:
+                # Deliberate drops inside the open rim preserve the horizontal
+                # aim. Outside it the normal throw still uses the drag velocity.
+                vx = 0
         self.body.velocity = vx, vy
         self.body.angular_velocity = vx / 70
         self.body.activate()
@@ -488,6 +519,16 @@ class FetchGame:
         self.last_at, self.accumulator = now, 0.0
         self._enter(FetchPhase.FLIGHT, now)
         self._reserve_recovery(now)
+
+    def abort_drag(self, now: float) -> None:
+        if self.phase != FetchPhase.DRAGGING:
+            return
+        self.hold_deadline = None
+        self.deadline = now + WAIT_SECONDS
+        self.relay_pending = False
+        self.roll_lower_from = None
+        self.body.position = self.drag_start.x, self.drag_start.y
+        self._enter(FetchPhase.READY, now)
 
     def advance(self, now: float, pet: Point) -> None:
         if not self.active:
@@ -502,6 +543,9 @@ class FetchGame:
         if self.mode == "roll" and self.phase in {FetchPhase.ROLL_LOOK, FetchPhase.ROLL_REACH,
                                                  FetchPhase.ROLL_PUSH, FetchPhase.FLIGHT, FetchPhase.CHASE}:
             self._advance_roll(now, pet, age, dt)
+            self._lower_held_orange(now)
+        elif self.mode == "roll" and self.phase == FetchPhase.DRAGGING:
+            self._lower_held_orange(now)
         elif self.phase == FetchPhase.OFFER and age >= 1.2:
             self._enter(FetchPhase.READY, now)
         elif self.phase in {FetchPhase.FLIGHT, FetchPhase.CHASE}:
@@ -578,11 +622,15 @@ class FetchGame:
     def shift_clock(self, delta: float) -> None:
         self.started_at += delta
         self.phase_at += delta
+        self.tracking_at += delta
         self.last_at += delta
         if self.settled_at is not None:self.settled_at+=delta
         self.deadline += delta
         if self.hold_deadline is not None:
             self.hold_deadline += delta
+        if self.roll_lower_from is not None:
+            started, y = self.roll_lower_from
+            self.roll_lower_from = started + delta, y
         self.samples = [(t + delta, p) for t, p in self.samples]
 
     def accept(self, now: float) -> None:

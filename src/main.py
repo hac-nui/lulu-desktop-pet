@@ -59,7 +59,10 @@ def main() -> int:
     parser.add_argument("--try-cup-story", action="store_true", help="Try the cup story and its speech bubble in a temporary session.")
     parser.add_argument("--qa-window",action="store_true",help="Decorated, nonpersistent native-input test host; requires --smoke-ms.")
     parser.add_argument("--qa-work-mode",action="store_true",help="Enable work mode only in the nonpersistent QA host.")
+    parser.add_argument("--qa-visual-story",action="store_true",help="Record the nonpersistent work-mode visual fixture.")
     args = parser.parse_args()
+    if args.qa_visual_story and not (args.qa_window and args.qa_work_mode and args.diagnostics and (args.smoke_ms or 0)>=20000):
+        parser.error("--qa-visual-story requires the diagnostic work-mode QA window and at least 20 seconds")
     if args.qa_window and args.smoke_ms is None:parser.error("--qa-window requires --smoke-ms")
     if args.try_cup_story and (args.smoke_ms is None or args.try_fetch):
         parser.error("--try-cup-story requires --smoke-ms and its own session")
@@ -70,7 +73,7 @@ def main() -> int:
     asset_root = resource_root() / "assets" / "lulu"
     return run_app(asset_root=asset_root,smoke_ms=args.smoke_ms,diagnostic_path=args.diagnostics,
                    qa_window=args.qa_window,qa_work_mode=args.qa_work_mode,start_fetch=args.try_fetch,
-                   start_cup=args.try_cup_story)
+                   start_cup=args.try_cup_story, visual_story=args.qa_visual_story)
 
 
 if __name__ == "__main__":

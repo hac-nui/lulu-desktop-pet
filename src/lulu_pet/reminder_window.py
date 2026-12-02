@@ -9,7 +9,7 @@ from tkinter import ttk
 from lulu_pet.clip_library import ClipLibrary
 from lulu_pet.movement import Point
 from lulu_pet.reminder_surface import INK, PAPER, SHELL, ImageTk, PillButton, RoundedSurface, illustration, round_window
-from lulu_pet.window_styles import MACOS, UI_FONT, own_reminder_window, set_noactivate, set_tool_window
+from lulu_pet.window_styles import MACOS, UI_FONT, own_overlay_window, set_noactivate, set_tool_window
 
 
 @dataclass(frozen=True)
@@ -327,7 +327,7 @@ class ReminderWindow:
             self.hide()
             return
         if not self.visible:
-            own_reminder_window(self.window, self.root)
+            own_overlay_window(self.window, self.root)
             if not self.standard:
                 set_noactivate(self.window)
             else:
