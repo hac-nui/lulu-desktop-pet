@@ -24,14 +24,16 @@ Apple 芯片包由贡献者 hac-nui 提供，已在 M4 Pro 上验证，使用临
 
 ## 从挥手打招呼，到回小窝睡觉
 
-<p align="center"><img src="docs/lulu-actions.gif" width="576" alt="噜噜挥手、单爪托腮、双爪舒肩的循环动图"></p>
+<p align="center"><img src="docs/showcase/actions-motion24.gif" width="720" alt="Windows motion.24 R2 的噜噜挥手、托腮和伸懒腰"></p>
+
+<p align="center">挥手打招呼 · 托腮 · 伸懒腰</p>
 
 摸摸头，看看它怎么回蹭。换上梳子，噜噜会眯起眼睛享受一会儿。想让它换个位置，直接拖到屏幕另一边；刚才还举着的爪子，也会顺着动作收回来。
 
 | 回小窝 | 扶稳小杯子 |
 | :---: | :---: |
-| <img src="docs/showcase/nest.gif" width="190" alt="噜噜坐下、安顿、睡着再起身的角色动画"> | <img src="docs/showcase/cup.gif" width="190" alt="噜噜从包边取出杯子，双爪捧稳再收好"> |
-| 仔细看它坐下以后的小动作。先整理河豚包，再打个哈欠。睡着了，也可以轻轻点醒它。 | 从包边伸出短爪，捧住杯子，停一会儿再收回去。 |
+| <img src="docs/showcase/nest-motion24.gif" width="240" alt="噜噜回窝坐下、安顿、打盹，再起身的连续动画"> | <img src="docs/showcase/cup-motion24.gif" width="240" alt="噜噜从河豚包取杯，发现杯子歪了，伸爪托底扶正，闭眼松气后把杯子收好"> |
+| 仔细看它坐下以后的小动作。先整理河豚包，再打个哈欠。睡着了，也可以轻轻点醒它。 | 杯子歪了，噜噜伸爪托住杯底。扶正后闭眼松口气，捧一会儿再收回包里。 |
 
 <a id="游戏"></a>
 
@@ -61,7 +63,7 @@ Apple 芯片包由贡献者 hac-nui 提供，已在 M4 Pro 上验证，使用临
 
 ## 动作和表情在哪里？
 
-[角色素材目录](assets/lulu)收录了可直接浏览的 PNG 姿势帧，包括[开心](assets/lulu/happy)、[思考](assets/lulu/thinking)和[哭泣](assets/lulu/crying)。连续动画放在[动作图集](assets/lulu/clips)，可从[播放清单](assets/lulu/clips/manifest.json)按动作名找到对应的 WebP 和帧数。清单的 185 个片段含起手、收势和动作之间的过渡。
+[角色素材目录](assets/lulu)收录了可直接浏览的 PNG 姿势帧，包括[开心](assets/lulu/happy)、[思考](assets/lulu/thinking)和[哭泣](assets/lulu/crying)。连续动画放在[动作图集](assets/lulu/clips)，可从[播放清单](assets/lulu/clips/manifest.json)按动作名找到对应的 WebP 和帧数。清单的 216 个片段含起手、收势和动作之间的过渡。
 
 代码采用 [MIT 许可](LICENSE)。噜噜角色、插画与动画的使用范围见[美术权利说明](ARTWORK-RIGHTS.md)。
 
