@@ -134,10 +134,10 @@ class OrangeRelayTests(unittest.TestCase):
 
     def test_roll_pause_and_cancel_stop_without_awarding_a_delivery(self):
         game = FetchGame(Point(500, 300), Bounds(160, 80, 1020, 540), 0, mode="roll")
-        game.advance(.4, game.origin)
+        game.advance(.2, game.origin)
         before = game.ball_position
         game.shift_clock(100)
-        game.advance(100.5, game.origin)
+        game.advance(100.3, game.origin)
         self.assertEqual(game.phase, FetchPhase.ROLL_LOOK)
         self.assertEqual(game.ball_position, before)
         game.cancel()

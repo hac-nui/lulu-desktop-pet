@@ -18,7 +18,10 @@ from lulu_pet.gift_gesture import gift_cancel_segments
 from lulu_pet.desktop_image import ALPHA_TABLE
 from lulu_pet.mood_joins import INDEX as MOOD_JOINS
 from lulu_pet.gait import GaitPlayer
-from lulu_pet.gesture_exit import GestureExit, IDLE_PAW_CLIPS, IDLE_PAW_DRAG_EXIT_LIMIT, gesture_exit, brush_landing_segments
+from lulu_pet.gesture_exit import (
+    GestureExit, IDLE_PAW_CLIPS, IDLE_PAW_DRAG_EXIT_LIMIT, brush_landing_segments, gesture_exit,
+    recovery_offer_segments,
+)
 from lulu_pet.dance import DanceExit, SETTLE_CLIP, SETTLE_FRAMES, release_frame as dance_release_frame, settle_slot
 
 
@@ -110,6 +113,9 @@ def warp_head(image: Image.Image, source: tuple, destination: tuple, floor: floa
             break
         quad = (*point(0, top), *point(0, bottom), *point(192, bottom), *point(192, top))
         mesh.append(((0, top, 192, bottom), quad))
+    scale = image.width // 192
+    if scale != 1:
+        mesh = [(tuple(v * scale for v in box), tuple(v * scale for v in quad)) for box, quad in mesh]
     result = image.copy()
     if mesh:
         size = (image.width, mesh[-1][0][3])
@@ -136,6 +142,8 @@ def shift_idle_eyes(image: Image.Image, dx: float, dy: float, *, waiting: bool =
     eyes = ((64, 44), (100, 41)) if waiting else ((62, 46), (99, 46))
     for left, top in eyes:
         box = (left, top, left + 28, top + 24)
+        scale = image.width // 192
+        box = tuple(v * scale for v in box)
         patch = image.crop(box).convert("RGBa")
         mesh = []
         def point(x, y):
@@ -145,6 +153,8 @@ def shift_idle_eyes(image: Image.Image, dx: float, dy: float, *, waiting: bool =
             for y, bottom in ((0, 6), (6, 17), (17, 24)):
                 mesh.append(((x, y, right, bottom), (*point(x, y), *point(x, bottom),
                                                     *point(right, bottom), *point(right, y))))
+        if scale != 1:
+            mesh = [(tuple(v * scale for v in rect), tuple(v * scale for v in quad)) for rect, quad in mesh]
         moved = patch.transform(patch.size, Image.Transform.MESH, mesh,
                                 resample=Image.Resampling.BICUBIC).convert("RGBA")
         moved.putalpha(image.getchannel("A").crop(box))
@@ -201,6 +211,17 @@ class SpriteAnimator:
         self.transform = (1.0, 1.0, 0.0, 0.0, 0.0)
         asset_root=next(iter(paths.values()))[0].parent.parent
         self.clips=ClipLibrary(asset_root/"clips")
+        self.daily_detail = {}
+        for group, files in paths.items():
+            for index, path in enumerate(files):
+                detail = asset_root / "daily-detail" / (group + "-" + path.name)
+                if detail.is_file():
+                    with Image.open(detail) as source:
+                        self.daily_detail[group, index] = source.convert("RGBA")
+        self.detail_by_image = {
+            id(self.images[key]): detail for key, detail in self.daily_detail.items()
+        }
+        self.use_detail = False
         self.nuzzle_clips = ClipLibrary(asset_root/"clips", cache_limit=2, compact=True)
         self.gait = GaitPlayer(asset_root/"clips")
         self.loaded_gait = GaitPlayer(asset_root/"clips","loaded")
@@ -364,12 +385,33 @@ class SpriteAnimator:
 
     def finish_ground(self, now):
         token = self.dense_token
-        if not token or self.exit_segments:
+        if not token or self.exit_segments or self.last_action in {"recovery-ready", "recovery-tracking"}:
             return
         name, index = token
         segments = []
         if name.startswith("ground-gift-"):
             segments = [(name, start, end) for start, end in gift_cancel_segments(index)]
+        elif name.startswith(("ground-roll-", "ground-pass-")):
+            prefix, phase = name.rsplit("-", 1)
+
+            def end(clip):
+                return self.clips.count(clip) - 1
+
+            if phase in {"look", "reach"}:
+                segments = [(name, index, 0)]
+                if phase == "reach":
+                    segments.append((prefix + "-look", end(prefix + "-look"), 0))
+            elif phase in {"push", "rise", "retire", "stow"}:
+                segments = [(name, index, end(name))]
+                if phase == "push":
+                    segments.append((prefix + "-rise", 0, end(prefix + "-rise")))
+                if prefix.startswith("ground-pass-") and phase in {"push", "rise"}:
+                    segments.append((prefix + "-retire", 0, end(prefix + "-retire")))
+            elif phase == "wait":
+                anchor = end(name) if index > end(name) / 2 else 0
+                segments = [(name, index, anchor), (prefix + "-retire", 0, end(prefix + "-retire"))]
+            else:
+                segments = [(name, index, end(name)), (prefix + "-stow", 0, end(prefix + "-stow"))]
         elif name.startswith("ground-"):
             prefix, phase = name.rsplit("-", 1)
             if phase == "steady":
@@ -425,10 +467,10 @@ class SpriteAnimator:
         elif name == "look-far":
             last = self.clips.count(name) - 1
             segments = [(name, index, 0 if index < last / 2 else last)]
-        elif name in {"recovery-offer", "recovery-release"}:
-            segments = ([(name, index, self.clips.count(name) - 1)] if name == "recovery-release" else
-                        [(name, index, self.clips.count(name) - 1),
-                         ("recovery-release", 0, self.clips.count("recovery-release") - 1)])
+        elif name == "recovery-offer":
+            segments = recovery_offer_segments(self.clips, index)
+        elif name in {"recovery-release", "recovery-game-release"}:
+            segments = [(name, index, self.clips.count(name) - 1)]
         elif name.startswith("loaded-"):
             if index >= 13:
                 phase = (index - 13) % 18
@@ -774,8 +816,16 @@ class SpriteAnimator:
                      PoseTrack("idle-cheek", 17, 0, .54))
             frame = track.index(age if age < .91 else age - .91)
             return self.clips.frame(track.clip, frame / self.clips.fps) or base
+        pose = self._idle_turn(base, action, age)
+        if self.use_detail and ("idle", 0) in self.daily_detail:
+            pose = pose.copy()
+            pose.info["daily_detail"] = self._idle_turn(self.daily_detail["idle", 0], action, age)
+        return pose
+
+    def _idle_turn(self, base, action, age):
         # Stay within the existing silhouette below the chin. The cap, face and
         # original eye patches move together while both short paws stay planted.
+        scale = base.width // 192
         gain = 0.57 if self.calm_sleep else 1.0
         if action == "idle_look":
             left = idle_arc(age, 0, 0.54, 0.28, 0.49)
@@ -787,10 +837,12 @@ class SpriteAnimator:
             dip = idle_arc(age, 0, 0.82, 1.10, 0.98)
             eyelid = round(8 * idle_arc(age, 0.16, 0.55, 1.26, 0.65))
             if eyelid:
-                blink = self.clips.frame("idle-blink", eyelid / self.clips.fps)
+                blink = (self.clips.detail_frame(("idle-blink", eyelid)) if scale == 2 else
+                         self.clips.frame("idle-blink", eyelid / self.clips.fps))
                 if blink is not None:
                     base = base.copy()
-                    base.paste(blink.crop((61, 45, 128, 70)), (61, 45))
+                    box = tuple(v * scale for v in (61, 45, 128, 70))
+                    base.paste(blink.crop(box), box[:2])
             x, y = -2.1 * dip * gain, 9.2 * dip * gain
         else:
             down = idle_arc(age, 0, 0.55, 0.74, 0.86)
@@ -1298,14 +1350,34 @@ class SpriteAnimator:
             # A separate, clickable orange is drawn over the clean offer body.
             self.gait.last_at=None
             self.gait.yaw=0
-            gait_image=(self.loaded_gait.sample(ambient,now) if action=="recovery-carry"
-                        else self.recovery_clips.frame("recovery-offer" if action=="recovery-ready" else action,
-                                                       99 if action=="recovery-ready" else age))
+            waiting = action in {"recovery-ready", "recovery-tracking"}
+            clip = {"recovery-ready": "recovery-offer", "recovery-tracking": "recovery-game-release"}.get(action, action)
+            gait_image = (self.loaded_gait.sample(ambient, now) if action == "recovery-carry"
+                          else self.recovery_clips.frame(clip, 99 if action == "recovery-ready" else age))
+            if gait_image is None and action == "recovery-tracking":
+                gait_image = self.recovery_clips.frame("recovery-release", age)
             if gait_image is not None:
                 self.airborne_setdown = False
                 self.recovery_token=gait_image.info.get("lulu_frame")
                 self.last_action=action
                 self.dense_token=self.recovery_token
+                if waiting:
+                    breath = 0 if reduced else .55 * sin((now - self.origin) * 2 * pi / 2.8)
+                    gaze = (0.0, 0.0) if reduced or eyes is None else eyes
+
+                    def track(image):
+                        image = shift_idle_eyes(image, *gaze)
+                        return warp_head(image, (96, 75, 100, 90), (96, 75 + breath, 100, 90), floor=125)
+
+                    rendered = track(gait_image)
+                    detail = self.recovery_clips.detail_frame(self.recovery_token) if self.use_detail else None
+                    if detail is not None:
+                        rendered.info["daily_detail"] = track(detail)
+                    self.raw_dense = False
+                    self.alpha = rendered.getchannel("A")
+                    self.transform = (1.0, 1.0, 0.0, 0.0, 0.0)
+                    self.last_dense_pose = rendered
+                    return rendered
                 self.last_dense_pose = gait_image
                 self.raw_dense=True
                 self.alpha=gait_image.getchannel("A")
@@ -1426,6 +1498,13 @@ class SpriteAnimator:
                 clip,start,step=self.mood_join
                 registered=self.clips.frame(clip,(start+step*round(weight*8))/self.clips.fps)
             self.mixed = registered if registered is not None else warp_head(source, anchor, self.current_landmark)
+            if self.use_detail and action == "none" and dense is None and registered is None:
+                source_detail = source.info.get("daily_detail") or self.detail_by_image.get(id(source))
+                if source_detail is None and source.info.get("lulu_frame"):
+                    source_detail = self.clips.detail_frame(source.info["lulu_frame"])
+                if source_detail is not None:
+                    self.mixed.info["daily_detail"] = warp_head(source_detail, anchor, self.current_landmark)
+
         else:
             self.mixed = target
             self.current_landmark = target_landmark
@@ -1448,19 +1527,29 @@ class SpriteAnimator:
                 rendered.info["lulu_render"] = (*self.dense_token, "orange")
             self.last_dense_pose = rendered
             return rendered
-        stationary=(motion.lift<0.005 and motion.stride<0.005 and abs(motion.sway)<0.0001
-                    and abs(motion.squash)<0.0005 and abs(motion.lean)<0.005 and motion.kick<0.005)
+        planted_motion=(motion.lift<0.005 and motion.stride<0.005 and abs(motion.sway)<0.0001
+                    and abs(motion.lean)<0.005 and motion.kick<0.005)
+        stationary = planted_motion and abs(motion.squash) < 0.0005
         breathing_hold = self.dense_token is not None and self.dense_token[0] in {"touch-relax-hold", "act-invite_play"}
         filmed_nest = self.dense_token is not None and self.dense_token[0] in {"nest-enter", "nest-settle"}
-        if (gait_image is None and dense is not None and prop is None and stationary and touch_pose is None and not breathing_hold
+        if (gait_image is None and dense is not None and prop is None and (stationary or action == "feed") and touch_pose is None and not breathing_hold
                 and (action != "sleep" or filmed_nest)
-                and action not in {"lift","land","work_nap","work_breathe","highfive","rest_offer","water_offer","toilet_offer","story-cup-wait"}):
+                and action not in {"lift","land","work_nap","work_breathe","highfive","toilet_offer"}):
             if action == "expression-waiting" and ambient is not None:
                 self.mixed = dense
                 rendered = shift_idle_eyes(dense, *eyes, waiting=True) if eyes is not None else dense
                 if abs(ambient.head_x) + abs(ambient.head_y) >= 0.045:
                     rendered = warp_head(rendered, (96, 75, 100, 90),
                                          (96 + ambient.head_x, 75 + ambient.head_y, 100, 90), floor=125)
+                detail = self.clips.detail_frame(self.dense_token) if self.use_detail else None
+                if detail is not None:
+                    if eyes is not None:
+                        detail = shift_idle_eyes(detail, *eyes, waiting=True)
+                    if abs(ambient.head_x) + abs(ambient.head_y) >= .045:
+                        detail = warp_head(detail, (96, 75, 100, 90),
+                                           (96 + ambient.head_x, 75 + ambient.head_y, 100, 90), floor=125)
+                    rendered = rendered.copy()
+                    rendered.info["daily_detail"] = detail
                 self.alpha = rendered.getchannel("A")
                 self.last_dense_pose = rendered
                 self.transform = (1.0, 1.0, 0.0, 0.0, 0.0)
@@ -1579,9 +1668,24 @@ class SpriteAnimator:
                 if frame is not None:
                     base = frame
                     self.live_film_token = frame.info.get("lulu_frame")
+        detail = None
+        if (self.use_detail and action in {"none", "work_breathe", "full"} and planted_motion and gait_image is None
+                and prop is None and touch_pose is None
+                and (ambient is None or ambient.stride < .015)):
+            frame_token = base.info.get("lulu_frame")
+            if "daily_detail" in base.info:
+                detail = base.info["daily_detail"]
+            elif frame_token:
+                detail = self.clips.detail_frame(frame_token)
+            elif base is target:
+                detail = self.daily_detail.get(key)
         if eyes is not None and key[0] == "waiting" and action in {"none", "expression-waiting"}:
+            if detail is not None:
+                detail = shift_idle_eyes(detail, *eyes, waiting=True)
             base = shift_idle_eyes(base, *eyes, waiting=True)
         elif eyes is not None and action == "none" and dense is None and key == ("idle", 0):
+            if detail is not None:
+                detail = shift_idle_eyes(detail, *eyes)
             base = shift_idle_eyes(base if ambient is not None and (ambient.eyelid or ambient.scan) else target, *eyes)
         elif eyes is not None and action == "fetch-prepare":
             base = shift_idle_eyes(base, *eyes)
@@ -1595,6 +1699,8 @@ class SpriteAnimator:
                              (96 + touch_pose.x, 75 + touch_pose.y, 100, 90), floor=125)
         elif abs(head_offset) >= 0.015:
             offset = max(-3.0, min(3.0, head_offset))
+            if detail is not None:
+                detail = warp_head(detail, (96, 75, 100, 90), (96 + offset, 75, 100, 90), floor=125)
             base = warp_head(base, (96, 75, 100, 90), (96 + offset, 75, 100, 90), floor=125)
         elif ambient is not None and gait_image is None:
             # Move the cap and leaf with the original head. Keep the lower
@@ -1602,6 +1708,8 @@ class SpriteAnimator:
             head_x = ambient.head_x + ambient.heading * ambient.stride * 2.0
             head_y = ambient.head_y + abs(ambient.heading) * ambient.stride * 0.6
             if abs(head_x) + abs(head_y) >= 0.045:
+                if detail is not None:
+                    detail = warp_head(detail, (96, 75, 100, 90), (96 + head_x, 75 + head_y, 100, 90), floor=125)
                 base = warp_head(base, (96, 75, 100, 90), (96 + head_x, 75 + head_y, 100, 90), floor=125)
         if prop is not None and 0 <= prop < len(self.props):
             base = base.copy()
@@ -1674,6 +1782,10 @@ class SpriteAnimator:
         self.alpha = rendered.getchannel("A")
         if self.dense_token is not None:
             self.last_dense_pose = rendered
+        if detail is not None:
+            rendered.info["daily_detail"] = detail.convert("RGBa").transform(
+                detail.size, Image.Transform.AFFINE, (a, b, 2*c, d, e, 2*f),
+                resample=Image.Resampling.BICUBIC).convert("RGBA")
         if idle_key is not None:
             rendered.info["lulu_render"] = idle_key
             self.idle_cache[idle_key] = rendered

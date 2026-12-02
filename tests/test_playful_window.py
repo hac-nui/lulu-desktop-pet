@@ -108,8 +108,9 @@ class PlayfulWindowTests(unittest.TestCase):
             self.root.after_cancel(job)
         game = self.start()
         scale = self.window.render_scale
-        expected = Point(round(self.window.label.winfo_rootx() + 96 * scale),
-                         round(self.window.label.winfo_rooty() + 130 * scale))
+        x, y = game.recovery["offer"][-1] if game.recovery else (96, 130)
+        expected = Point(round(self.window.label.winfo_rootx() + x * scale),
+                         round(self.window.label.winfo_rooty() + y * scale))
         self.assertEqual(game.ball_position, expected)
 
     def test_explicit_toy_grab_resumes_pause_without_losing_round_time(self):

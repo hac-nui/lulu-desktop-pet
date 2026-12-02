@@ -106,5 +106,7 @@ class AuditHandoffsTests(unittest.TestCase):
         first = actor._exit_frame(100)
         self.assertEqual(first.convert("RGBa").tobytes(), offered.convert("RGBa").tobytes())
         end = actor._exit_frame(actor.exit_finishes_at)
-        self.assertEqual(end.info["lulu_frame"][0], "recovery-release")
-        self.assertEqual(end.convert("RGBa").tobytes(), actor.images["idle", 0].convert("RGBa").tobytes())
+        last = actor.clips.count("recovery-game-release") - 1
+        self.assertEqual(end.info["lulu_frame"], ("recovery-game-release", last))
+        transition = gesture_exit(actor.clips, "recovery-ready", offered.info["lulu_frame"], "pet", 102, offered)
+        self.assertEqual(transition.segments[-1], ("recovery-game-release", 0, last))

@@ -24,8 +24,8 @@ class ToyInputTests(unittest.TestCase):
             self.toy = ToyWindow(Mock(), self.image, "transparent", self.grab, self.move,
                                  self.release, self.cancel, free_drag=True)
 
-    def press(self, *, capture=None, primary_down=True, at=None):
-        self.native.return_value = NativeMouseState(Point(500, 600), primary_down, 1, capture)
+    def press(self, *, capture=None, primary_down=True, at=None, foreground=1):
+        self.native.return_value = NativeMouseState(Point(500, 600), primary_down, foreground, capture)
         self.toy._press(SimpleNamespace(x=24, y=24, x_root=500, y_root=600, time=at))
         self.assertTrue(self.toy.dragging)
 
@@ -68,6 +68,15 @@ class ToyInputTests(unittest.TestCase):
         self.release.assert_not_called()
         self.label.grab_release.assert_not_called()
         self.assertFalse(self.toy.dragging)
+
+    def test_missing_foreground_at_press_and_during_handoff_preserves_drag(self):
+        self.press(foreground=0)
+        self.poll(NativeMouseState(Point(505, 600), True, 0, None))
+        self.poll(NativeMouseState(Point(520, 590), True, 1, None))
+        self.poll(NativeMouseState(Point(540, 580), True, 0, None))
+        self.toy._release(SimpleNamespace(x_root=550, y_root=570))
+        self.release.assert_called_once_with(Point(550, 570))
+        self.cancel.assert_not_called()
 
     def test_delayed_motion_cannot_pull_orange_off_current_cursor(self):
         self.press(capture=42)

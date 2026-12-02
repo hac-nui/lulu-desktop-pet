@@ -5,7 +5,10 @@ import tkinter as tk
 from lulu_pet.displays import Rect
 from lulu_pet.minigames import Hoop
 from lulu_pet.movement import Point
-from lulu_pet.window_styles import MACOS, UI_FONT, forward_overlay_close, overlay_background, set_noactivate, set_passthrough, sprite_label
+from lulu_pet.window_styles import (
+    MACOS, UI_FONT, forward_overlay_close, overlay_background, own_overlay_window, repaint_overlay, set_noactivate,
+    set_passthrough, sprite_label,
+)
 
 
 PANEL = "#24313b"
@@ -21,6 +24,7 @@ class HoopWindow:
         self.window = tk.Toplevel(root)
         forward_overlay_close(self.window, root)
         self.window.withdraw()
+        self.window.title("噜噜的篮筐")
         self.window.overrideredirect(True)
         self.window.attributes("-topmost", True)
         background = overlay_background(self.window, color)
@@ -48,6 +52,7 @@ class HoopWindow:
         sprite_label(self.window, image=self.photo, background=background, borderwidth=0, highlightthickness=0).pack()
         self.window.geometry(f"{width}x{height}+{hoop.x-width//2}+{hoop.y-rim_y}")
         try:
+            own_overlay_window(self.window, root)
             set_passthrough(self.window, True)
         except (OSError, tk.TclError):
             self.window.destroy()
@@ -60,11 +65,13 @@ class HoopWindow:
 
 
 class GameCard:
-    def __init__(self, root: tk.Tk, work: Rect, actor: Rect):
+    def __init__(self, root: tk.Tk, work: Rect, actor: Rect, *, stable_layout: bool = False):
         self.root, self.work, self.actor = root, work, actor
+        self.stable_layout = stable_layout
         self.window = tk.Toplevel(root)
         forward_overlay_close(self.window, root)
         self.window.withdraw()
+        self.window.title("噜噜的游戏提示")
         self.window.overrideredirect(True)
         self.window.attributes("-topmost", True)
         self.window.configure(background=PANEL)
@@ -83,6 +90,7 @@ class GameCard:
         key = (title, detail, buttons)
         if self.key == key:
             return
+        resize = self.key is None or not self.stable_layout
         self.heading.configure(text=title)
         self.detail.configure(text=detail)
         if self.key is None or self.key[2] != buttons:
@@ -93,20 +101,25 @@ class GameCard:
                           bg="#394956", fg=TEXT, activebackground="#506371", activeforeground=TEXT,
                           relief="flat", padx=9, pady=3).pack(side="left", padx=3, pady=(0, 7))
         self.key = key
-        self.window.update_idletasks()
-        width, height = self.window.winfo_reqwidth(), self.window.winfo_reqheight()
-        top = self.actor.y - height - 10
-        if top < self.work.y:
-            top = self.actor.bottom + 10
-        point = self.work.clamp(Point(self.actor.x + (self.actor.width - width) // 2, top), width, height)
-        self.window.geometry(f"{width}x{height}+{point.x}+{point.y}")
+        if resize:
+            self.window.update_idletasks()
+            width, height = self.window.winfo_reqwidth(), self.window.winfo_reqheight()
+            top = self.actor.y - height - 10
+            if top < self.work.y:
+                top = self.actor.bottom + 10
+            point = self.work.clamp(Point(self.actor.x + (self.actor.width - width) // 2, top), width, height)
+            self.window.geometry(f"{width}x{height}+{point.x}+{point.y}")
         passthrough = not buttons
         if self.passthrough != passthrough:
+            # Commit the new controls before changing the wrapper's hit testing.
+            repaint_overlay(self.window)
+            own_overlay_window(self.window, self.root)
             set_noactivate(self.window)
-            set_passthrough(self.window, passthrough)
+            set_passthrough(self.window, passthrough, stable_layer=self.stable_layout)
             self.passthrough = passthrough
         if self.root.state() != "withdrawn" and self.window.state() == "withdrawn":
             self.window.deiconify()
+        repaint_overlay(self.window)
 
     def close(self) -> None:
         self.window.destroy()

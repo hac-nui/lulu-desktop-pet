@@ -129,7 +129,11 @@ class FeedingClipTests(unittest.TestCase):
         for name, index in sorted(NEUTRAL):
             with self.subTest(clip=name, index=index):
                 self.assertEqual(frame_pixels(self.library.frame(name, index / 30)), reference)
-                self.assertEqual(frame_pixels(self.library.detail_frame((name, index))), high_idle)
+                expected = high_idle
+                if name.startswith("feed-") or name == "act-full":
+                    with Image.open(ASSETS / "daily-detail/idle-frame_001.png") as canonical:
+                        expected = frame_pixels(canonical)
+                self.assertEqual(frame_pixels(self.library.detail_frame((name, index))), expected)
         for before, after in (("feed-open", "feed-eat"), ("feed-eat", "feed-close"),
                               ("act-belly_guard", "act-belly_peek")):
             self.assertEqual(frame_pixels(self.library.frame(before, 100)),

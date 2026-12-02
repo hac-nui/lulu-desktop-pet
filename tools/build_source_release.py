@@ -48,6 +48,11 @@ def build(output, build_report):
             if not path.resolve().is_relative_to(ROOT) or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
                 raise ValueError(f"Changed or invalid artwork source: {name}")
             files.add(path)
+    files.update(p for p in (ROOT/"docs/motion22-art").iterdir() if p.is_file())
+    orange_art = ROOT / "docs/motion23-art"
+    files.update(orange_art.glob("*.mp4"))
+    if (orange_art / "source-map.json").is_file():
+        files.add(orange_art / "source-map.json")
     hashes = {}
     output.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(output, "x", compression=ZIP_DEFLATED) as archive:
