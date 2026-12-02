@@ -8,14 +8,15 @@
 
 ## 把噜噜带到桌面上
 
-| 系统 | 下载 | 启动 |
+| 系统 | 最新可下载版本 | 启动 |
 | --- | --- | --- |
-| Windows x64 | [Windows ZIP · motion.21](https://github.com/jipeng6036-del/lulu-desktop-pet/releases/download/v3.12.0-motion.21/Lulu-3.12.0-motion.21-Windows-x64.zip) | 完整解压，双击 `Lulu/Lulu.exe` |
-| macOS Intel | [Mac ZIP · motion.19](https://github.com/jipeng6036-del/lulu-desktop-pet/releases/download/v3.12.0-motion.20/Lulu-3.12.0-motion.19-macOS-x86_64.zip) | 解压，打开 `Lulu.app` |
+| Windows x64 | [motion.23 第二版 · Windows ZIP](https://github.com/jipeng6036-del/lulu-desktop-pet/releases/download/v3.12.0-motion.23-rc.2/Lulu-3.12.0-motion.23-revision2-Windows-x64.zip) | 完整解压，双击 `Lulu/Lulu.exe` |
+| Mac · Apple 芯片（M 系列） | [motion.21 · arm64 预览 ZIP](https://github.com/hac-nui/lulu-desktop-pet/releases/download/v3.12.0-motion.21-macos-arm64-pr.1/Lulu-3.12.0-motion.21-macOS-arm64.zip) | 解压后打开 `Lulu.app` |
+| Mac · Intel 芯片 | [motion.19 · x86_64 ZIP](https://github.com/jipeng6036-del/lulu-desktop-pet/releases/download/v3.12.0-motion.20/Lulu-3.12.0-motion.19-macOS-x86_64.zip) | 解压后打开 `Lulu.app` |
 
-Intel 版已在 macOS Sonoma 14.6.1 验证。Apple 芯片用户可按下方指南在本机从源码构建。[所有版本与文件校验值](https://github.com/jipeng6036-del/lulu-desktop-pet/releases)
+Apple 芯片包由贡献者 hac-nui 提供，已在 M4 Pro 上验证，使用临时签名，尚未经过 Apple 公证。[构建与校验记录](https://github.com/jipeng6036-del/lulu-desktop-pet/pull/1) · [Intel 版验收记录](https://github.com/jipeng6036-del/lulu-desktop-pet/blob/main/docs/macos-verification.zh-CN.md)
 
-Windows motion.21 更新了短爪喂食、回蹭、捧杯、小窝和橘子游戏的动作衔接。[版本说明](docs/release-3.12.0-motion.21.zh-CN.md)
+本次 Windows 更新了丢橘子、投篮、滚橘和传球。[版本说明、已知问题与校验文件](https://github.com/jipeng6036-del/lulu-desktop-pet/releases/tag/v3.12.0-motion.23-rc.2)
 
 <a id="日常"></a>
 
