@@ -34,6 +34,21 @@ class CupMotionTests(unittest.TestCase):
             with self.subTest(name=name, index=index):
                 self.assertEqual(visible(self.frame(name, index)), cup)
 
+    def test_detail_story_shares_the_same_rest_and_cup_endpoints(self):
+        def detail(name, index):
+            return visible(self.library.detail_frame((name, index)))
+        with Image.open(ASSETS / "daily-detail/idle-frame_001.png") as image:
+            idle = visible(image.convert("RGBA"))
+        self.assertEqual(detail("rest-cup-enter", 0), idle)
+        self.assertEqual(detail("rest-cup-close", 26), idle)
+        held = detail("rest-cup-hold", 0)
+        for name, index in (("rest-cup-enter", 35), ("rest-cup-close", 0),
+                            ("rest-cup-hold", 47), ("story-cup-steady", 0),
+                            ("story-cup-steady", 71), ("drink-thanks", 0),
+                            ("drink-thanks", 41), ("drink-sip", 0), ("drink-sip", 89)):
+            with self.subTest(name=name, index=index):
+                self.assertEqual(detail(name, index), held)
+
     def test_hold_moves_the_leaf_while_cup_hands_and_feet_stay_put(self):
         hold = self.frame("rest-cup-hold", 0)
         leaf = (0, 15, 192, 43)
@@ -51,7 +66,8 @@ class CupMotionTests(unittest.TestCase):
             self.assertEqual(visible(self.frame("drink-thanks", index).crop(body)), visible(hold.crop(body)), index)
 
     def test_steep_tilt_keeps_the_dark_cup_bowl_and_the_gap_between_feet(self):
-        centers = [(95, 124)] * 7  # Center of the sage-green ceramic bowl in the new take.
+        # The restored performance moves the dark interior up and to the right.
+        centers = [(85, 133), (89, 133), (90, 131), (92, 132), (92, 131), (92, 127), (93, 122)]
         for index, (x, y) in enumerate(centers, 31):
             with self.subTest(index=index):
                 pose = self.frame("story-cup-steady", index)
@@ -66,11 +82,11 @@ class CupMotionTests(unittest.TestCase):
             for index in indices:
                 with self.subTest(name=name, index=index):
                     pose = self.frame(name, index)
-                    shoulder = pose.crop((123, 102, 142, 121))
+                    shoulder = pose.crop((111, 106, 121, 122))
                     # The folded arm has a brown contact shadow. Slate studio pixels
                     # or a transparent hole in the inner shoulder indicate a matte error.
                     self.assertFalse(any(a >= 160 and b > r and g > r for r, g, b, a in shoulder.get_flattened_data()))
-                    self.assertEqual(pose.getchannel("A").crop((122,115,130,123)).getextrema(), (255,255))
+                    self.assertEqual(pose.getchannel("A").crop((113,115,121,123)).getextrema(), (255,255))
                     alpha = pose.getchannel("A")
                     self.assertGreaterEqual(alpha.getpixel((118, 139)), 240)
                     nearby_core = alpha.point(lambda a: 255 if a >= 240 else 0).filter(ImageFilter.MaxFilter(7))

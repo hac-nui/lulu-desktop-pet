@@ -411,10 +411,10 @@
       "fallback_file": "dance-sway-right-short.webp"
     },
     "rest-stretch": {
-      "file": "rest-stretch-motion7-habits.webp",
       "frames": 90,
-      "detail_file": "rest-stretch-r2-2x.webp",
-      "detail_pages": "rest-stretch-r2-2x-pages.zip"
+      "detail_file": "rest-stretch-motion24-2x.webp",
+      "detail_pages": "rest-stretch-motion24-2x-pages.zip",
+      "file": "rest-stretch-motion7-habits.webp"
     },
     "idle-shoulder": {
       "file": "idle-shoulder-motion18.webp",
@@ -435,25 +435,25 @@
       "detail_pages": "rest-look-motion22-2x-pages.zip"
     },
     "rest-cup-enter": {
-      "file": "rest-cup-enter-motion22.webp",
+      "file": "rest-cup-enter-motion24.webp",
       "frames": 36,
-      "pages": "rest-cup-enter-motion22-pages.zip",
-      "detail_file": "rest-cup-enter-motion22-2x.webp",
-      "detail_pages": "rest-cup-enter-motion22-2x-pages.zip"
+      "pages": "rest-cup-enter-motion24-pages.zip",
+      "detail_file": "rest-cup-enter-motion24-2x.webp",
+      "detail_pages": "rest-cup-enter-motion24-2x-pages.zip"
     },
     "rest-cup-hold": {
-      "file": "rest-cup-hold-motion22.webp",
+      "file": "rest-cup-hold-motion24.webp",
       "frames": 48,
-      "pages": "rest-cup-hold-motion22-pages.zip",
-      "detail_file": "rest-cup-hold-motion22-2x.webp",
-      "detail_pages": "rest-cup-hold-motion22-2x-pages.zip"
+      "pages": "rest-cup-hold-motion24-pages.zip",
+      "detail_file": "rest-cup-hold-motion24-2x.webp",
+      "detail_pages": "rest-cup-hold-motion24-2x-pages.zip"
     },
     "rest-cup-close": {
-      "file": "rest-cup-close-motion22.webp",
+      "file": "rest-cup-close-motion24.webp",
       "frames": 27,
-      "pages": "rest-cup-close-motion22-pages.zip",
-      "detail_file": "rest-cup-close-motion22-2x.webp",
-      "detail_pages": "rest-cup-close-motion22-2x-pages.zip"
+      "pages": "rest-cup-close-motion24-pages.zip",
+      "detail_file": "rest-cup-close-motion24-2x.webp",
+      "detail_pages": "rest-cup-close-motion24-2x-pages.zip"
     },
     "touch-relax-enter": {
       "file": "touch-relax-enter.webp",
@@ -497,30 +497,30 @@
       ]
     },
     "drink-thanks": {
-      "file": "drink-thanks-motion22.webp",
+      "file": "drink-thanks-motion24.webp",
       "frames": 42,
-      "pages": "drink-thanks-motion22-pages.zip",
-      "detail_file": "drink-thanks-motion22-2x.webp",
-      "detail_pages": "drink-thanks-motion22-2x-pages.zip"
+      "pages": "drink-thanks-motion24-pages.zip",
+      "detail_file": "drink-thanks-motion24-2x.webp",
+      "detail_pages": "drink-thanks-motion24-2x-pages.zip"
     },
     "drink-sip": {
-      "file": "drink-sip-motion22.webp",
+      "file": "drink-sip-motion24.webp",
       "frames": 90,
-      "fallback_file": "drink-sip-motion22-fallback.webp",
-      "pages": "drink-sip-motion22-pages.zip",
-      "detail_file": "drink-sip-motion22-2x.webp",
-      "detail_pages": "drink-sip-motion22-2x-pages.zip"
+      "fallback_file": "drink-sip-motion24-fallback.webp",
+      "pages": "drink-sip-motion24-pages.zip",
+      "detail_file": "drink-sip-motion24-2x.webp",
+      "detail_pages": "drink-sip-motion24-2x-pages.zip"
     },
     "nest-doze": {
       "file": "nest-doze.webp",
       "frames": 54
     },
     "story-cup-steady": {
-      "file": "story-cup-steady-motion22.webp",
+      "file": "story-cup-steady-motion24.webp",
       "frames": 72,
-      "pages": "story-cup-steady-motion22-pages.zip",
-      "detail_file": "story-cup-steady-motion22-2x.webp",
-      "detail_pages": "story-cup-steady-motion22-2x-pages.zip"
+      "pages": "story-cup-steady-motion24-pages.zip",
+      "detail_file": "story-cup-steady-motion24-2x.webp",
+      "detail_pages": "story-cup-steady-motion24-2x-pages.zip"
     },
     "brush": {
       "file": "pet-loop-repair-motion18.webp",
