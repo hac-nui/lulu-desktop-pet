@@ -20,6 +20,8 @@ Apple 芯片包由贡献者 hac-nui 提供，已在 M4 Pro 上验证，使用临
 
 本次 Windows 更新恢复了扶杯时托底、扶正和松口气的动作，也修整了待机伸懒腰时的口鼻轮廓。[版本说明、已知问题与校验文件](https://github.com/jipeng6036-del/lulu-desktop-pet/releases/tag/v3.12.0-motion.24)
 
+仓库源码已更新 Seedance 重拍的高清待机伸展。噜噜收爪后再慢慢睁眼，接回原待机姿势。上表的 Windows ZIP 和源码校验清单对应已发布的 motion.24 第二版。
+
 <a id="日常"></a>
 
 ## 从挥手打招呼，到回小窝睡觉
