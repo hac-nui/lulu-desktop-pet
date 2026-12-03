@@ -24,9 +24,9 @@ Apple 芯片包由贡献者 hac-nui 提供，已在 M4 Pro 上验证，使用临
 
 ## 从挥手打招呼，到回小窝睡觉
 
-<p align="center"><img src="docs/showcase/actions-motion24.gif" width="720" alt="Windows motion.24 R2 的噜噜挥手、托腮和伸懒腰"></p>
+<p align="center"><img src="docs/showcase/actions-motion24-lossless.webp" width="720" alt="Windows motion.24 R2 的噜噜挥手、扶正小橘子和跳舞"></p>
 
-<p align="center">挥手打招呼 · 托腮 · 伸懒腰</p>
+<p align="center">挥手打招呼 · 扶正小橘子 · 一起跳个舞</p>
 
 摸摸头，看看它怎么回蹭。换上梳子，噜噜会眯起眼睛享受一会儿。想让它换个位置，直接拖到屏幕另一边；刚才还举着的爪子，也会顺着动作收回来。
 
